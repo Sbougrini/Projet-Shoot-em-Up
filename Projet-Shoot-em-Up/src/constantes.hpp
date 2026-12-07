@@ -1,6 +1,5 @@
 #pragma once
 
-
 // FENETRE ET AIRE DE JEU
 
 constexpr int LARGEUR_FENETRE = 960;
@@ -18,8 +17,10 @@ constexpr float HUD_LARGEUR = LARGEUR_FENETRE - HUD_X - MARGE;
 
 constexpr int NOMBRE_COULOIRS = 8;
 constexpr float LARGEUR_COULOIR = AIRE_LARGEUR / NOMBRE_COULOIRS;
-constexpr float centreCouloir(int couloir) {
-	return AIRE_X + LARGEUR_COULOIR * static_cast<float>(couloir) + LARGEUR_COULOIR / 2.0f;
+constexpr float centreCouloir(int couloir)
+{
+    return AIRE_X + LARGEUR_COULOIR * static_cast<float>(couloir) +
+           LARGEUR_COULOIR / 2.0f;
 }
 constexpr float MARGE_SORTIE = 64.0f;
 
