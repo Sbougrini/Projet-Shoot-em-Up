@@ -1,8 +1,9 @@
 #include "constantes.hpp"
-#include "joueur.hpp"
+#include "monde.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <algorithm>
+#include <string>
 
 int main(int, char **)
 {
@@ -24,7 +25,7 @@ int main(int, char **)
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
 
-    Joueur joueur;
+    Monde monde;
     float reserve = 0.0f;
     Uint64 precedent = SDL_GetTicksNS();
 
@@ -44,13 +45,6 @@ int main(int, char **)
             {
                 enCours = false;
             }
-            // TEST TEMPORAIRE : H = le joueur reçoit un coup
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_H)
-            {
-                joueur.recevoirCoup();
-                SDL_Log("Coup recu, vies : %d", joueur.getVies());
-            }
         }
         if (!enCours)
             break;
@@ -65,10 +59,12 @@ int main(int, char **)
         const float dy = static_cast<float>(touches[SDL_SCANCODE_DOWN]) -
                          static_cast<float>(touches[SDL_SCANCODE_UP]);
         const bool focusActif = touches[SDL_SCANCODE_LSHIFT];
+        const bool tirActif = touches[SDL_SCANCODE_SPACE];
+        Entrees entrees = {dx, dy, focusActif, tirActif};
 
         while (reserve >= PAS_FIXE)
         {
-            joueur.mettreAJour(PAS_FIXE, dx, dy, focusActif);
+            monde.mettreAJour(PAS_FIXE, entrees);
             reserve -= PAS_FIXE;
         }
 
@@ -85,7 +81,22 @@ int main(int, char **)
             SDL_RenderLine(rendu, x, AIRE_Y, x, AIRE_Y + AIRE_HAUTEUR);
         }
 
-                // Le joueur (provisoire : des carrés, le sprite viendra dans affichage.cpp)
+         // Les projectiles actifs : petits carrés jaunes centrés sur leur position
+        SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255);
+        for (const Projectile &projectile : monde.getProjectiles())
+        {
+            if (!projectile.actif)
+            {
+                continue;
+            }
+            const SDL_FRect carre{projectile.position.x - projectile.rayon,
+                                  projectile.position.y - projectile.rayon,
+                                  2 * projectile.rayon, 2 * projectile.rayon};
+            SDL_RenderFillRect(rendu, &carre);
+        }
+
+        // Le joueur (provisoire : des carrés, le sprite viendra dans affichage.cpp)
+        const Joueur &joueur = monde.getJoueur();
         const Vecteur2 positionJoueur = joueur.getPosition();
         const float demiSprite = TAILLE_SPRITE_JOUEUR / 2;
 
@@ -113,6 +124,11 @@ int main(int, char **)
             SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
             SDL_RenderFillRect(rendu, &hitbox);
         }
+
+        const std::string texteDebug =
+            "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
+        SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteDebug.c_str());
 
         SDL_RenderPresent(rendu);
         SDL_Delay(1);
