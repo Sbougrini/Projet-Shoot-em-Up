@@ -157,7 +157,6 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Projet-Shoot-em-Up.cpp" />
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
