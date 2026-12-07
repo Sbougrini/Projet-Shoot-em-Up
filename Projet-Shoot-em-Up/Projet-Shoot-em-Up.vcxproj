@@ -139,7 +139,37 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="affichage.cpp" />
+    <ClCompile Include="apparition.cpp" />
+    <ClCompile Include="audio.cpp" />
+    <ClCompile Include="boss.cpp" />
+    <ClCompile Include="ennemi.cpp" />
+    <ClCompile Include="interface.cpp" />
+    <ClCompile Include="jeu.cpp" />
+    <ClCompile Include="joueur.cpp" />
+    <ClCompile Include="monde.cpp" />
+    <ClCompile Include="niveau.cpp" />
+    <ClCompile Include="parallaxe.cpp" />
+    <ClCompile Include="projectile.cpp" />
     <ClCompile Include="Projet-Shoot-em-Up.cpp" />
+    <ClCompile Include="ressources.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="affichage.hpp" />
+    <ClInclude Include="apparition.hpp" />
+    <ClInclude Include="audio.hpp" />
+    <ClInclude Include="boss.hpp" />
+    <ClInclude Include="constantes.hpp" />
+    <ClInclude Include="ennemi.hpp" />
+    <ClInclude Include="interface.hpp" />
+    <ClInclude Include="jeu.hpp" />
+    <ClInclude Include="joueur.hpp" />
+    <ClInclude Include="monde.hpp" />
+    <ClInclude Include="niveau.hpp" />
+    <ClInclude Include="parallaxe.hpp" />
+    <ClInclude Include="projectile.hpp" />
+    <ClInclude Include="ressources.h" />
+    <ClInclude Include="vecteur.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
