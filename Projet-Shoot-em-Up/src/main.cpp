@@ -44,13 +44,6 @@ int main(int, char **)
             {
                 enCours = false;
             }
-            // TEST TEMPORAIRE : H = le joueur reçoit un coup
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_H)
-            {
-                joueur.recevoirCoup();
-                SDL_Log("Coup recu, vies : %d", joueur.getVies());
-            }
         }
         if (!enCours)
             break;
@@ -83,35 +76,6 @@ int main(int, char **)
         {
             const float x = AIRE_X + LARGEUR_COULOIR * static_cast<float>(couloir);
             SDL_RenderLine(rendu, x, AIRE_Y, x, AIRE_Y + AIRE_HAUTEUR);
-        }
-
-                // Le joueur (provisoire : des carrés, le sprite viendra dans affichage.cpp)
-        const Vecteur2 positionJoueur = joueur.getPosition();
-        const float demiSprite = TAILLE_SPRITE_JOUEUR / 2;
-
-        // Le corps : centré sur la position (coin = centre - demi-taille)
-        const SDL_FRect corps{positionJoueur.x - demiSprite,
-                              positionJoueur.y - demiSprite, TAILLE_SPRITE_JOUEUR,
-                              TAILLE_SPRITE_JOUEUR};
-        if (joueur.estInvulnerable())
-        {
-            SDL_SetRenderDrawColor(rendu, 255, 120, 120,
-                                   255); // rouge clair : invulnérable
-        }
-        else
-        {
-            SDL_SetRenderDrawColor(rendu, 90, 170, 255, 255); // bleu : normal
-        }
-        SDL_RenderFillRect(rendu, &corps);
-
-        // La hitbox, seulement en focus : petit carré blanc par-dessus le corps
-        if (joueur.estEnFocus())
-        {
-            const SDL_FRect hitbox{positionJoueur.x - RAYON_HITBOX_JOUEUR,
-                                   positionJoueur.y - RAYON_HITBOX_JOUEUR,
-                                   2 * RAYON_HITBOX_JOUEUR, 2 * RAYON_HITBOX_JOUEUR};
-            SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-            SDL_RenderFillRect(rendu, &hitbox);
         }
 
         SDL_RenderPresent(rendu);
