@@ -1,0 +1,10 @@
+# Niveau 1 · La Rue
+TITRE La Rue
+VITESSE 120
+FIN vagues
+
+# type     distance   vague
+ENNEMI droit      600      3
+ENNEMI droit      600      5
+ENNEMI oscillant  610      1
+ENNEMI viseur    1200      4
