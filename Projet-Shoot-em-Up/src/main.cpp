@@ -1,12 +1,28 @@
 #include "constantes.hpp"
 #include "monde.hpp"
+#include "niveau.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <algorithm>
+#include <exception>
 #include <string>
+#include <vector>
 
 int main(int, char **)
 {
+    std::vector<std::string> niveau;
+
+    try
+    {
+        niveau = LireFichier("Niveaux 1.txt");
+    }
+    catch (const std::exception& erreur)
+    {
+        SDL_Log("chargement du niveau : %s", erreur.what());
+        return 1;
+    }
+    SDL_Log("niveau charge : %d lignes", static_cast<int>(niveau.size()));
+
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
         SDL_Log("Initialisation : %s", SDL_GetError());
