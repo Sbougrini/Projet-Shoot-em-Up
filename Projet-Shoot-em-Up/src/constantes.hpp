@@ -1,4 +1,5 @@
 #pragma once
+#include <numbers>
 
 // FENETRE ET AIRE DE JEU
 
@@ -24,7 +25,7 @@ constexpr float MARGE_SORTIE = 64.0f;
 constexpr float VITESSE_JOUEUR = 360.0f;
 constexpr float VITESSE_FOCUS = 150.0f;
 constexpr float RAYON_HITBOX_JOUEUR = 4.0f;
-constexpr float TAILLE_SPRITE_JOUEUR = 40.0f;
+constexpr float TAILLE_SPRITE_JOUEUR = 24.0f;
 constexpr int VIES_DEPART = 3;
 constexpr float DUREE_INVULNERABILITE = 2.0f;
 
@@ -35,9 +36,13 @@ constexpr float VITESSE_TIR_JOUEUR = 1000.0f;
 constexpr float RAYON_TIR_JOUEUR = 4.0f;
 constexpr float ECART_TIRS_JOUEUR = 8.0f;
 constexpr float VITESSE_TIR_ENNEMI_DEFAUT = 180.0f;
+constexpr float RAYON_TIR_ENNEMI = 5.0f;
 constexpr int TAILLE_POOL_PROJECTILES = 2000;
 
 // TEMPS ET DEFILEMENT
 
 constexpr float PAS_FIXE = 1.0f / 120.0f;
 constexpr float VITESSE_DEFILEMENT_DEFAUT = 120.0f;
+
+constexpr float PI = std::numbers::pi_v<float>;
+constexpr float DEGRE = PI / 180.0f;

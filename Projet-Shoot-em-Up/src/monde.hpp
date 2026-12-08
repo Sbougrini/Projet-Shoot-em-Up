@@ -19,6 +19,7 @@ public:
     void mettreAJour(float duree, const Entrees &entrees);
     void faireApparaitre(TypeEnnemi type, int couloir);
 
+
     const Joueur &getJoueur() const;
     const std::vector<Ennemi> &getEnnemis() const;
     const std::vector<Projectile> &getProjectiles() const;
@@ -33,5 +34,10 @@ private:
     int score = 0;    
 
     void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp);
+    void tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
+                       float ecart, float vitesse);
+    void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
+                     float vitesse);
+    void lancerMotif(const Ennemi &ennemi);
     void libererProjectile(int indice);
 };

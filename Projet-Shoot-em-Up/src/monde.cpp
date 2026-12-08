@@ -2,6 +2,7 @@
 #include "constantes.hpp"
 #include <array>
 #include <cassert>
+#include <cmath>
 
 namespace
 {
@@ -40,10 +41,6 @@ constexpr std::array<PointEntree, NOMBRE_ENTREES> POINTS_ENTREE = {{
 }};
 
 } // namespace
-
-
-
-
 
 Monde::Monde()
 {
@@ -84,6 +81,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     {
         ennemi.mettreAJour(duree);
     }
+
     // Collisions : chaque tir du joueur contre chaque ennemi
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
     {
@@ -109,11 +107,52 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         }
     }
 
+    const Vecteur2 positionJoueur = joueur.getPosition();
+
+    for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
+    {
+        const Projectile &projectile = projectiles[i];
+        if (!joueur.estInvulnerable())
+        {
+
+            if (!projectile.actif || projectile.camp != Camp::Ennemi)
+            {
+                continue;
+            }
+            if (cerclesSeTouchent(projectile.position, projectile.rayon, positionJoueur,
+                                  RAYON_HITBOX_JOUEUR))
+            {
+                joueur.recevoirCoup();
+                libererProjectile(i);
+            }
+        }
+    }
+
+    for (const Ennemi &ennemi : ennemis)
+    {
+        if (!ennemi.estActif())
+        {
+            continue;
+        }
+        if (cerclesSeTouchent(ennemi.getPosition(), ennemi.getRayon(), positionJoueur, RAYON_HITBOX_JOUEUR)) {
+            joueur.recevoirCoup();
+        }
+    }
+
     for (int i = static_cast<int>(ennemis.size()) - 1; i >= 0; --i)
     {
         if (!ennemis[i].estActif())
         {
             ennemis.erase(ennemis.begin() + i);
+        }
+    }
+
+    for (Ennemi &ennemi : ennemis)
+    {
+        if (ennemi.peutTirer())
+        {
+            lancerMotif(ennemi);
+            ennemi.tirer();
         }
     }
 }
@@ -123,6 +162,48 @@ void Monde::faireApparaitre(TypeEnnemi type, int entree)
     assert(entree >= 0 && entree < NOMBRE_ENTREES);
     const Vecteur2 depart = POINTS_ENTREE[entree].position;
     ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
+}
+
+void Monde::tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
+                          float ecart, float vitesse)
+{
+    const float milieu = static_cast<float>(nombreBalles - 1) / 2.0f;
+    for (int i = 0; i < nombreBalles; ++i)
+    {
+        const float angle =
+            angleCentral +
+            (static_cast<float>(i) - static_cast<float>(nombreBalles - 1) / 2.0f) * ecart;
+        const Vecteur2 vitesseBalle{std::cos(angle) * vitesse, std::sin(angle) * vitesse};
+        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi);
+    }
+}
+
+void Monde::tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
+                        float vitesse)
+{
+    const float ecart = 2 * PI / nombreBalles;
+    tirerEventail(origine, angleDepart, nombreBalles, ecart, vitesse);
+}
+
+void Monde::lancerMotif(const Ennemi &ennemi)
+{
+    const Vecteur2 positionEnnemi = ennemi.getPosition();
+    switch (ennemi.getType()) {
+    case TypeEnnemi::Droit:
+        tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT);
+        break;
+    case TypeEnnemi::Oscillant:
+        tirerAnneau(positionEnnemi, 0, 12, VITESSE_TIR_ENNEMI_DEFAUT);
+        break;
+    case TypeEnnemi::Viseur: {
+        const Vecteur2 positionJoueur = joueur.getPosition();
+        const float dx = positionJoueur.x - positionEnnemi.x;
+        const float dy = positionJoueur.y - positionEnnemi.y;
+        const float angle = std::atan2(dy, dx);
+        tirerEventail(positionEnnemi, angle, 5, 12.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT);
+    }
+    break;
+    }
 }
 
 const Joueur &Monde::getJoueur() const

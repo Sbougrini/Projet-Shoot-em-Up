@@ -2,8 +2,7 @@
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
 {
-    // Les ennemis actifs : carrés rouges
-    SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
+    // Les ennemis actifs : carrés rouges    
     for (const Ennemi &ennemi : monde.getEnnemis())
     {
         if (!ennemi.estActif())
@@ -15,11 +14,25 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
         const SDL_FRect carre{positionEnnemi.x - rayonEnnemi,
                               positionEnnemi.y - rayonEnnemi, 2 * rayonEnnemi,
                               2 * rayonEnnemi};
-        SDL_RenderFillRect(rendu, &carre);
+        // Une couleur par type, pour reconnaître les ennemis (CDC : silhouettes
+        // reconnaissables)
+        switch (ennemi.getType())
+        {
+        case TypeEnnemi::Droit:
+            SDL_SetRenderDrawColor(rendu, 230, 60, 60, 255); // rouge
+            break;
+        case TypeEnnemi::Oscillant:
+            SDL_SetRenderDrawColor(rendu, 70, 200, 90, 255); // vert
+            break;
+        case TypeEnnemi::Viseur:
+            SDL_SetRenderDrawColor(rendu, 255, 150, 40, 255); // orange
+            break;
+        }
+        SDL_RenderFillRect(rendu, &carre);        
     }
 
     // Les projectiles actifs : petits carrés jaunes centrés sur leur position
-    SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255);
+    
     for (const Projectile &projectile : monde.getProjectiles())
     {
         if (!projectile.actif)
@@ -29,6 +42,17 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
         const SDL_FRect carre{projectile.position.x - projectile.rayon,
                               projectile.position.y - projectile.rayon,
                               2 * projectile.rayon, 2 * projectile.rayon};
+
+        // Le joueur reconnaît immédiatement ses tirs et ceux des ennemis (exigé par le
+        // CDC)
+        if (projectile.camp == Camp::Joueur)
+        {
+            SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255); // jaune
+        }
+        else
+        {
+            SDL_SetRenderDrawColor(rendu, 255, 70, 200, 255); // rose vif
+        }        
         SDL_RenderFillRect(rendu, &carre);
     }
 

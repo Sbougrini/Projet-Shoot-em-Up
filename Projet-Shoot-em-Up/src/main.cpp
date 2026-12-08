@@ -6,9 +6,8 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
-#include <string>
 #include <cstdlib>
-
+#include <string>
 
 // EN ATTENDANT ASTOR
 // ================================================================================
@@ -57,7 +56,7 @@ int main(int, char **)
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
 
-        // Les textures du décor (PROVISOIRE : chargées ici en attendant ressources)
+    // Les textures du décor (PROVISOIRE : chargées ici en attendant ressources)
     SDL_Texture *texFond = chargerImage(rendu, "fond.png");
     SDL_Texture *texBrume = chargerImage(rendu, "brume.png");
     SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
@@ -106,7 +105,8 @@ int main(int, char **)
             if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
                 evenement.key.scancode == SDL_SCANCODE_E)
             {
-                monde.faireApparaitre(TypeEnnemi::Droit, std::rand() % NOMBRE_ENTREES);
+                monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
+                                      std::rand() % NOMBRE_ENTREES);
             }
         }
         if (!enCours)
@@ -136,7 +136,7 @@ int main(int, char **)
         SDL_RenderClear(rendu);
 
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-        parallaxe.dessiner(rendu);        
+        parallaxe.dessiner(rendu);
 
         dessinerMonde(rendu, monde);
 
