@@ -30,8 +30,7 @@ private:
     std::vector<Projectile> projectiles;
     std::vector<Ennemi> ennemis;
     std::vector<int> indicesLibres;
-    int score = 0;
-    static constexpr float HAUTEUR_APPARITION = 32.0f;
+    int score = 0;    
 
     void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp);
     void libererProjectile(int indice);

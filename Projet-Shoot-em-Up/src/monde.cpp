@@ -1,9 +1,11 @@
 #include "monde.hpp"
 #include "constantes.hpp"
+#include <array>
 #include <cassert>
 
 namespace
 {
+
 bool cerclesSeTouchent(Vecteur2 centreA, float rayonA, Vecteur2 centreB, float rayonB)
 {
     const float dx = centreB.x - centreA.x;
@@ -11,7 +13,37 @@ bool cerclesSeTouchent(Vecteur2 centreA, float rayonA, Vecteur2 centreB, float r
     const float sommeRayons = rayonA + rayonB;
     return dx * dx + dy * dy < sommeRayons * sommeRayons;
 }
+
+struct PointEntree
+{
+    Vecteur2 position;
+    Vecteur2 direction;
+};
+
+constexpr float HAUTEUR_ENTREE_HAUTE = 60.0f;
+constexpr float HAUTEUR_ENTREE_BASSE = 160.0f;
+
+constexpr float X_GAUCHE = AIRE_X - DECALAGE_ENTREES;
+constexpr float X_DROITE = AIRE_X + AIRE_LARGEUR + DECALAGE_ENTREES;
+constexpr float Y_HAUT = AIRE_Y - DECALAGE_ENTREES;
+
+// Les 8 entrées (« vagues » 0 à 7 du CDC), de gauche à droite en passant par le haut
+constexpr std::array<PointEntree, NOMBRE_ENTREES> POINTS_ENTREE = {{
+    {{X_GAUCHE, AIRE_Y + HAUTEUR_ENTREE_BASSE}, {1.0f, 0.3f}},
+    {{X_GAUCHE, AIRE_Y + HAUTEUR_ENTREE_HAUTE}, {1.0f, 0.5f}},
+    {{AIRE_X + AIRE_LARGEUR * 1.0f / 8.0f, Y_HAUT}, {0.0f, 1.0f}},
+    {{AIRE_X + AIRE_LARGEUR * 3.0f / 8.0f, Y_HAUT}, {0.0f, 1.0f}},
+    {{AIRE_X + AIRE_LARGEUR * 5.0f / 8.0f, Y_HAUT}, {0.0f, 1.0f}},
+    {{AIRE_X + AIRE_LARGEUR * 7.0f / 8.0f, Y_HAUT}, {0.0f, 1.0f}},
+    {{X_DROITE, AIRE_Y + HAUTEUR_ENTREE_HAUTE}, {-1.0f, 0.5f}},
+    {{X_DROITE, AIRE_Y + HAUTEUR_ENTREE_BASSE}, {-1.0f, 0.3f}},
+}};
+
 } // namespace
+
+
+
+
 
 Monde::Monde()
 {
@@ -86,11 +118,11 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 }
 
-void Monde::faireApparaitre(TypeEnnemi type, int couloir)
+void Monde::faireApparaitre(TypeEnnemi type, int entree)
 {
-    assert(couloir >= 0 && couloir < NOMBRE_COULOIRS);
-    const Vecteur2 depart{centreCouloir(couloir), AIRE_Y - HAUTEUR_APPARITION};
-    ennemis.push_back(Ennemi(type, depart));
+    assert(entree >= 0 && entree < NOMBRE_ENTREES);
+    const Vecteur2 depart = POINTS_ENTREE[entree].position;
+    ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
 }
 
 const Joueur &Monde::getJoueur() const

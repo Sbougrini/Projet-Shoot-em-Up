@@ -12,7 +12,7 @@ enum class TypeEnnemi
 class Ennemi
 {
 public:
-    Ennemi(TypeEnnemi typeEnnemi, Vecteur2 positionDepart);
+    Ennemi(TypeEnnemi typeEnnemi, Vecteur2 positionDepart, Vecteur2 directionEntree);
     void mettreAJour(float duree);
     bool toucher();
 
@@ -25,6 +25,7 @@ public:
 private:
     TypeEnnemi type = TypeEnnemi::Droit;
     Vecteur2 position = {};
+    Vecteur2 direction = {0.0f, 1.0f};
     int pv = 0;
     int points = 0;
     float vitesse = 0.0f;

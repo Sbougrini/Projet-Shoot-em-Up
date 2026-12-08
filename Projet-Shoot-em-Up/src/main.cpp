@@ -106,7 +106,7 @@ int main(int, char **)
             if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
                 evenement.key.scancode == SDL_SCANCODE_E)
             {
-                monde.faireApparaitre(TypeEnnemi::Droit, std::rand() % NOMBRE_COULOIRS);
+                monde.faireApparaitre(TypeEnnemi::Droit, std::rand() % NOMBRE_ENTREES);
             }
         }
         if (!enCours)
@@ -136,14 +136,7 @@ int main(int, char **)
         SDL_RenderClear(rendu);
 
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-        parallaxe.dessiner(rendu);
-
-        SDL_SetRenderDrawColor(rendu, 60, 72, 110, 255);
-        for (int couloir = 1; couloir < NOMBRE_COULOIRS; ++couloir)
-        {
-            const float x = AIRE_X + LARGEUR_COULOIR * static_cast<float>(couloir);
-            SDL_RenderLine(rendu, x, AIRE_Y, x, AIRE_Y + AIRE_HAUTEUR);
-        }
+        parallaxe.dessiner(rendu);        
 
         dessinerMonde(rendu, monde);
 
