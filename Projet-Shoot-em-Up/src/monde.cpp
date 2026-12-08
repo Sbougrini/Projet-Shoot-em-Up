@@ -1,5 +1,6 @@
 #include "monde.hpp"
 #include "constantes.hpp"
+#include <cassert>
 
 Monde::Monde()
 {
@@ -32,11 +33,34 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             libererProjectile(i);
         }
     }
+    for (Ennemi &ennemi : ennemis)
+    {
+        ennemi.mettreAJour(duree);
+    }
+    for (int i = static_cast<int>(ennemis.size()) - 1; i >= 0; --i)
+    {
+        if (!ennemis[i].estActif())
+        {
+            ennemis.erase(ennemis.begin() + i);
+        }
+    }
+}
+
+void Monde::faireApparaitre(TypeEnnemi type, int couloir)
+{
+    assert(couloir >= 0 && couloir < NOMBRE_COULOIRS);
+    const Vecteur2 depart{centreCouloir(couloir), AIRE_Y - HAUTEUR_APPARITION};
+    ennemis.push_back(Ennemi(type, depart));
 }
 
 const Joueur &Monde::getJoueur() const
 {
     return joueur;
+}
+
+const std::vector<Ennemi> &Monde::getEnnemis() const
+{
+    return ennemis;
 }
 
 const std::vector<Projectile> &Monde::getProjectiles() const

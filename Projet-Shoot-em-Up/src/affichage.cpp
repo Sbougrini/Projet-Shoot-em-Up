@@ -2,6 +2,22 @@
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
 {
+    // Les ennemis actifs : carrés rouges
+    SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
+    for (const Ennemi &ennemi : monde.getEnnemis())
+    {
+        if (!ennemi.estActif())
+        {
+            continue;
+        }
+        const Vecteur2 positionEnnemi = ennemi.getPosition();
+        const float rayonEnnemi = ennemi.getRayon();
+        const SDL_FRect carre{positionEnnemi.x - rayonEnnemi,
+                              positionEnnemi.y - rayonEnnemi, 2 * rayonEnnemi,
+                              2 * rayonEnnemi};
+        SDL_RenderFillRect(rendu, &carre);
+    }
+
     // Les projectiles actifs : petits carrés jaunes centrés sur leur position
     SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255);
     for (const Projectile &projectile : monde.getProjectiles())
@@ -16,7 +32,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
         SDL_RenderFillRect(rendu, &carre);
     }
 
-    // Le joueur 
+    // Le joueur
     const Joueur &joueur = monde.getJoueur();
     const Vecteur2 positionJoueur = joueur.getPosition();
     const float demiSprite = TAILLE_SPRITE_JOUEUR / 2;

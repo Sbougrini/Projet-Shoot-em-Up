@@ -5,6 +5,7 @@
 #include <SDL3/SDL_main.h>
 #include <algorithm>
 #include <string>
+#include <cstdlib>
 
 int main(int, char **)
 {
@@ -45,6 +46,12 @@ int main(int, char **)
                 evenement.key.scancode == SDL_SCANCODE_ESCAPE)
             {
                 enCours = false;
+            }
+            // TOUCHE TEMPORAIRE
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_E)
+            {
+                monde.faireApparaitre(TypeEnnemi::Droit, std::rand() % NOMBRE_COULOIRS);
             }
         }
         if (!enCours)
