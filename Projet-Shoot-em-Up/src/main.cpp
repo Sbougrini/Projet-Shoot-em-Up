@@ -14,7 +14,7 @@ int main(int, char **)
 
     try
     {
-        niveau = LireFichier("Niveaux 1.txt");
+        niveau = lireFichier("niveau1.txt");
     }
     catch (const std::exception& erreur)
     {

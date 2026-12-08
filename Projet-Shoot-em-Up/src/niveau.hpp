@@ -2,4 +2,4 @@
 #include <vector>
 #include <string>
 
-std::vector<std::string> LireFichier(const std::string &cheminFichier);
+std::vector<std::string> lireFichier(const std::string &nomFichier);
