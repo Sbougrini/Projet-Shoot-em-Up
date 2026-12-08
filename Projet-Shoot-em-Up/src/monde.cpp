@@ -2,6 +2,17 @@
 #include "constantes.hpp"
 #include <cassert>
 
+namespace
+{
+bool cerclesSeTouchent(Vecteur2 centreA, float rayonA, Vecteur2 centreB, float rayonB)
+{
+    const float dx = centreB.x - centreA.x;
+    const float dy = centreB.y - centreA.y;
+    const float sommeRayons = rayonA + rayonB;
+    return dx * dx + dy * dy < sommeRayons * sommeRayons;
+}
+} // namespace
+
 Monde::Monde()
 {
     projectiles.resize(TAILLE_POOL_PROJECTILES);
@@ -16,8 +27,12 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     joueur.mettreAJour(duree, entrees.dx, entrees.dy, entrees.focus);
     if (entrees.tirActif && joueur.peutTirer())
     {
-        creerProjectile(joueur.getPosition(), {0.0f, -VITESSE_TIR_JOUEUR},
-                        RAYON_TIR_JOUEUR, Camp::Joueur);
+        const Vecteur2 positionJoueur = joueur.getPosition();
+        const Vecteur2 vitesseTir{0.0f, -VITESSE_TIR_JOUEUR};
+        creerProjectile({positionJoueur.x - ECART_TIRS_JOUEUR, positionJoueur.y},
+                        vitesseTir, RAYON_TIR_JOUEUR, Camp::Joueur);
+        creerProjectile({positionJoueur.x + ECART_TIRS_JOUEUR, positionJoueur.y},
+                        vitesseTir, RAYON_TIR_JOUEUR, Camp::Joueur);
         joueur.tirer();
     }
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
@@ -37,6 +52,31 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     {
         ennemi.mettreAJour(duree);
     }
+    // Collisions : chaque tir du joueur contre chaque ennemi
+    for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
+    {
+        const Projectile &projectile = projectiles[i];
+        if (!projectile.actif || projectile.camp != Camp::Joueur)
+        {
+            continue; // emplacement libre, ou tir ennemi
+        }
+        for (Ennemi &ennemi : ennemis)
+        {
+            if (!ennemi.estActif() ||
+                !cerclesSeTouchent(projectile.position, projectile.rayon,
+                                   ennemi.getPosition(), ennemi.getRayon()))
+            {
+                continue;
+            }
+            libererProjectile(i); // la balle disparaît au contact
+            if (ennemi.toucher()) // vrai seulement pour le coup qui le détruit
+            {
+                score += ennemi.getPoints();
+            }
+            break; // un projectile touche au plus une cible (CDC)
+        }
+    }
+
     for (int i = static_cast<int>(ennemis.size()) - 1; i >= 0; --i)
     {
         if (!ennemis[i].estActif())

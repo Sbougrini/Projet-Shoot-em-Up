@@ -91,10 +91,13 @@ int main(int, char **)
 
         dessinerMonde(rendu, monde);
 
-        const std::string texteDebug =
+        const std::string texteProjectiles =
             "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
+        const std::string texteScore = "Score : " + std::to_string(monde.getScore());
+
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteDebug.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteProjectiles.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 16, texteScore.c_str());
 
         SDL_RenderPresent(rendu);
         SDL_Delay(1);
