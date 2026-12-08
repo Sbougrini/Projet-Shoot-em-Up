@@ -1,11 +1,41 @@
 #include "affichage.hpp"
 #include "constantes.hpp"
 #include "monde.hpp"
+#include "parallaxe.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <string>
 #include <cstdlib>
+
+
+// EN ATTENDANT ASTOR
+// ================================================================================
+// Charge un PNG rangé dans le dossier "assets" à côté de l'exécutable.
+// Renvoie la texture, ou nullptr si le chargement a échoué.
+SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
+{
+    // Le dossier de l'exécutable (x64\Debug\), avec le séparateur final.
+    // C'est là que le post-build a copié le dossier assets.
+    const char *dossierBase = SDL_GetBasePath();
+    if (dossierBase == nullptr)
+    {
+        SDL_Log("Impossible de recuperer le chemin de base : %s", SDL_GetError());
+        return nullptr;
+    }
+
+    // Chemin complet : dossier de l'exe + "assets/" + nom du fichier
+    const std::string chemin = std::string(dossierBase) + "assets/" + nom;
+
+    // Lit le PNG, le décode et l'envoie à la carte graphique
+    SDL_Texture *image = IMG_LoadTexture(rendu, chemin.c_str());
+    if (!image)
+    {
+        SDL_Log("Impossible de charger %s : %s", chemin.c_str(), SDL_GetError());
+    }
+    return image;
+}
 
 int main(int, char **)
 {
@@ -26,6 +56,31 @@ int main(int, char **)
     }
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
+
+        // Les textures du décor (PROVISOIRE : chargées ici en attendant ressources)
+    SDL_Texture *texFond = chargerImage(rendu, "fond.png");
+    SDL_Texture *texBrume = chargerImage(rendu, "brume.png");
+    SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
+    if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr)
+    {
+        // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
+        SDL_DestroyTexture(texFond);
+        SDL_DestroyTexture(texBrume);
+        SDL_DestroyTexture(texParticules);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
+    // Le décor : du plus loin (lent) au plus proche (rapide)
+    constexpr float FACTEUR_FOND = 0.25f;
+    constexpr float FACTEUR_BRUME = 0.6f;
+    constexpr float FACTEUR_PARTICULES = 1.0f;
+    Parallaxe parallaxe;
+    parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
+    parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
+    parallaxe.ajouterCalque(texParticules, FACTEUR_PARTICULES);
 
     Monde monde;
     float reserve = 0.0f;
@@ -73,6 +128,7 @@ int main(int, char **)
         while (reserve >= PAS_FIXE)
         {
             monde.mettreAJour(PAS_FIXE, entrees);
+            parallaxe.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT);
             reserve -= PAS_FIXE;
         }
 
@@ -80,7 +136,7 @@ int main(int, char **)
         SDL_RenderClear(rendu);
 
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-        SDL_RenderFillRect(rendu, &aireDeJeu);
+        parallaxe.dessiner(rendu);
 
         SDL_SetRenderDrawColor(rendu, 60, 72, 110, 255);
         for (int couloir = 1; couloir < NOMBRE_COULOIRS; ++couloir)
@@ -102,6 +158,9 @@ int main(int, char **)
         SDL_RenderPresent(rendu);
         SDL_Delay(1);
     }
+    SDL_DestroyTexture(texFond);
+    SDL_DestroyTexture(texBrume);
+    SDL_DestroyTexture(texParticules);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
