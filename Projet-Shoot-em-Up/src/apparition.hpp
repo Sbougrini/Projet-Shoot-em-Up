@@ -18,6 +18,7 @@ public:
     void mettreAJour(float duree, float vitesse, Monde &monde);
     bool estTermine() const;
     float getDistance() const;
+    float getDistanceProchaine() const;
 
 private:
     std::vector<Apparition> apparitions;
