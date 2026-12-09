@@ -1,4 +1,5 @@
 #include "affichage.hpp"
+#include "constantes.hpp"
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
 {
