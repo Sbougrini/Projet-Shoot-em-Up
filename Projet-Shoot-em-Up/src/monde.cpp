@@ -164,6 +164,11 @@ void Monde::faireApparaitre(TypeEnnemi type, int entree)
     ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
 }
 
+bool Monde::estPerdu() const
+{    
+    return joueur.getVies() <= 0;
+}
+
 void Monde::tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
                           float ecart, float vitesse)
 {

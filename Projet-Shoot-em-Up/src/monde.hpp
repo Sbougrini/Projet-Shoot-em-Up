@@ -18,6 +18,7 @@ public:
     Monde();
     void mettreAJour(float duree, const Entrees &entrees);
     void faireApparaitre(TypeEnnemi type, int couloir);
+    bool estPerdu() const;
 
 
     const Joueur &getJoueur() const;

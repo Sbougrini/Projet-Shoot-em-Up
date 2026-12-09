@@ -2,6 +2,11 @@
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
 {
+    
+    const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
+                        static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
+    SDL_SetRenderClipRect(rendu, &zone);
+
     // Les ennemis actifs : carrés rouges    
     for (const Ennemi &ennemi : monde.getEnnemis())
     {
@@ -84,4 +89,5 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
         SDL_RenderFillRect(rendu, &hitbox);
     }
+    SDL_SetRenderClipRect(rendu, nullptr);
 }

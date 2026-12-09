@@ -127,8 +127,13 @@ int main(int, char **)
 
         while (reserve >= PAS_FIXE)
         {
-            monde.mettreAJour(PAS_FIXE, entrees);
-            parallaxe.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT);
+            // PROVISOIRE : partie perdue = tout est figé (avant l'écran de défaite)
+            if (!monde.estPerdu())
+            {
+                monde.mettreAJour(PAS_FIXE, entrees);
+                parallaxe.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT);
+            }
+            // Toujours consommer la réserve, sinon cette boucle ne finit jamais
             reserve -= PAS_FIXE;
         }
 
@@ -147,6 +152,14 @@ int main(int, char **)
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteProjectiles.c_str());
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 16, texteScore.c_str());
+        // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
+        if (monde.estPerdu())
+        {
+            const char *texteDefaite = "PERDU";
+            const float largeurTexte = 5 * 8.0f;
+            SDL_RenderDebugText(rendu, AIRE_X + AIRE_LARGEUR / 2 - largeurTexte / 2,
+                                AIRE_Y + AIRE_HAUTEUR / 2, texteDefaite);
+        }
 
         SDL_RenderPresent(rendu);
         SDL_Delay(1);
