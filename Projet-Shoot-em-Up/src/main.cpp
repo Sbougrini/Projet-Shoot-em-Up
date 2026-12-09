@@ -1,28 +1,43 @@
+#include "affichage.hpp"
 #include "constantes.hpp"
 #include "monde.hpp"
-#include "niveau.hpp"
+#include "parallaxe.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
-#include <exception>
+#include <cstdlib>
 #include <string>
-#include <vector>
+
+// EN ATTENDANT ASTOR
+// ================================================================================
+// Charge un PNG rangé dans le dossier "assets" à côté de l'exécutable.
+// Renvoie la texture, ou nullptr si le chargement a échoué.
+SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
+{
+    // Le dossier de l'exécutable (x64\Debug\), avec le séparateur final.
+    // C'est là que le post-build a copié le dossier assets.
+    const char *dossierBase = SDL_GetBasePath();
+    if (dossierBase == nullptr)
+    {
+        SDL_Log("Impossible de recuperer le chemin de base : %s", SDL_GetError());
+        return nullptr;
+    }
+
+    // Chemin complet : dossier de l'exe + "assets/" + nom du fichier
+    const std::string chemin = std::string(dossierBase) + "assets/" + nom;
+
+    // Lit le PNG, le décode et l'envoie à la carte graphique
+    SDL_Texture *image = IMG_LoadTexture(rendu, chemin.c_str());
+    if (!image)
+    {
+        SDL_Log("Impossible de charger %s : %s", chemin.c_str(), SDL_GetError());
+    }
+    return image;
+}
 
 int main(int, char **)
 {
-    std::vector<std::string> niveau;
-
-    try
-    {
-        niveau = lireFichier("niveau1.txt");
-    }
-    catch (const std::exception& erreur)
-    {
-        SDL_Log("chargement du niveau : %s", erreur.what());
-        return 1;
-    }
-    SDL_Log("niveau charge : %d lignes", static_cast<int>(niveau.size()));
-
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
         SDL_Log("Initialisation : %s", SDL_GetError());
@@ -40,6 +55,31 @@ int main(int, char **)
     }
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
+
+    // Les textures du décor (PROVISOIRE : chargées ici en attendant ressources)
+    SDL_Texture *texFond = chargerImage(rendu, "fond.png");
+    SDL_Texture *texBrume = chargerImage(rendu, "brume.png");
+    SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
+    if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr)
+    {
+        // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
+        SDL_DestroyTexture(texFond);
+        SDL_DestroyTexture(texBrume);
+        SDL_DestroyTexture(texParticules);
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 1;
+    }
+
+    // Le décor : du plus loin (lent) au plus proche (rapide)
+    constexpr float FACTEUR_FOND = 0.25f;
+    constexpr float FACTEUR_BRUME = 0.6f;
+    constexpr float FACTEUR_PARTICULES = 1.0f;
+    Parallaxe parallaxe;
+    parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
+    parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
+    parallaxe.ajouterCalque(texParticules, FACTEUR_PARTICULES);
 
     Monde monde;
     float reserve = 0.0f;
@@ -61,6 +101,13 @@ int main(int, char **)
             {
                 enCours = false;
             }
+            // TOUCHE TEMPORAIRE
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_E)
+            {
+                monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
+                                      std::rand() % NOMBRE_ENTREES);
+            }
         }
         if (!enCours)
             break;
@@ -80,7 +127,13 @@ int main(int, char **)
 
         while (reserve >= PAS_FIXE)
         {
-            monde.mettreAJour(PAS_FIXE, entrees);
+            // PROVISOIRE : partie perdue = tout est figé (avant l'écran de défaite)
+            if (!monde.estPerdu())
+            {
+                monde.mettreAJour(PAS_FIXE, entrees);
+                parallaxe.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT);
+            }
+            // Toujours consommer la réserve, sinon cette boucle ne finit jamais
             reserve -= PAS_FIXE;
         }
 
@@ -88,67 +141,32 @@ int main(int, char **)
         SDL_RenderClear(rendu);
 
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-        SDL_RenderFillRect(rendu, &aireDeJeu);
+        parallaxe.dessiner(rendu);
 
-        SDL_SetRenderDrawColor(rendu, 60, 72, 110, 255);
-        for (int couloir = 1; couloir < NOMBRE_COULOIRS; ++couloir)
-        {
-            const float x = AIRE_X + LARGEUR_COULOIR * static_cast<float>(couloir);
-            SDL_RenderLine(rendu, x, AIRE_Y, x, AIRE_Y + AIRE_HAUTEUR);
-        }
+        dessinerMonde(rendu, monde);
 
-         // Les projectiles actifs : petits carrés jaunes centrés sur leur position
-        SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255);
-        for (const Projectile &projectile : monde.getProjectiles())
-        {
-            if (!projectile.actif)
-            {
-                continue;
-            }
-            const SDL_FRect carre{projectile.position.x - projectile.rayon,
-                                  projectile.position.y - projectile.rayon,
-                                  2 * projectile.rayon, 2 * projectile.rayon};
-            SDL_RenderFillRect(rendu, &carre);
-        }
-
-        // Le joueur (provisoire : des carrés, le sprite viendra dans affichage.cpp)
-        const Joueur &joueur = monde.getJoueur();
-        const Vecteur2 positionJoueur = joueur.getPosition();
-        const float demiSprite = TAILLE_SPRITE_JOUEUR / 2;
-
-        // Le corps : centré sur la position (coin = centre - demi-taille)
-        const SDL_FRect corps{positionJoueur.x - demiSprite,
-                              positionJoueur.y - demiSprite, TAILLE_SPRITE_JOUEUR,
-                              TAILLE_SPRITE_JOUEUR};
-        if (joueur.estInvulnerable())
-        {
-            SDL_SetRenderDrawColor(rendu, 255, 120, 120,
-                                   255); // rouge clair : invulnérable
-        }
-        else
-        {
-            SDL_SetRenderDrawColor(rendu, 90, 170, 255, 255); // bleu : normal
-        }
-        SDL_RenderFillRect(rendu, &corps);
-
-        // La hitbox, seulement en focus : petit carré blanc par-dessus le corps
-        if (joueur.estEnFocus())
-        {
-            const SDL_FRect hitbox{positionJoueur.x - RAYON_HITBOX_JOUEUR,
-                                   positionJoueur.y - RAYON_HITBOX_JOUEUR,
-                                   2 * RAYON_HITBOX_JOUEUR, 2 * RAYON_HITBOX_JOUEUR};
-            SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-            SDL_RenderFillRect(rendu, &hitbox);
-        }
-
-        const std::string texteDebug =
+        const std::string texteProjectiles =
             "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
+        const std::string texteScore = "Score : " + std::to_string(monde.getScore());
+
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteDebug.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteProjectiles.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 16, texteScore.c_str());
+        // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
+        if (monde.estPerdu())
+        {
+            const char *texteDefaite = "PERDU";
+            const float largeurTexte = 5 * 8.0f;
+            SDL_RenderDebugText(rendu, AIRE_X + AIRE_LARGEUR / 2 - largeurTexte / 2,
+                                AIRE_Y + AIRE_HAUTEUR / 2, texteDefaite);
+        }
 
         SDL_RenderPresent(rendu);
         SDL_Delay(1);
     }
+    SDL_DestroyTexture(texFond);
+    SDL_DestroyTexture(texBrume);
+    SDL_DestroyTexture(texParticules);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
