@@ -10,3 +10,17 @@ struct Apparition
     int entree = 0;
     int ligne = 0;
 };
+
+class Declencheur
+{
+public:
+    void charger(const std::vector<Apparition> &liste);
+    void mettreAJour(float duree, float vitesse, Monde &monde);
+    bool estTermine() const;
+    float getDistance() const;
+
+private:
+    std::vector<Apparition> apparitions;
+    size_t prochaine = 0;
+    float distance = 0.0f;
+};

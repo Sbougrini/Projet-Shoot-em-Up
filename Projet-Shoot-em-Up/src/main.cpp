@@ -2,6 +2,7 @@
 #include "constantes.hpp"
 #include "monde.hpp"
 #include "parallaxe.hpp"
+#include "apparition.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -82,6 +83,18 @@ int main(int, char **)
     parallaxe.ajouterCalque(texParticules, FACTEUR_PARTICULES);
 
     Monde monde;
+
+    // TEST PROVISOIRE : la liste de niveau1.txt, écrite à la main
+    // (remplacée par chargerNiveau d'Astor quand elle sera prête)
+    const std::vector<Apparition> listeTest = {
+        {TypeEnnemi::Droit, 600.0f, 3, 7},
+        {TypeEnnemi::Droit, 600.0f, 5, 8},
+        {TypeEnnemi::Oscillant, 610.0f, 1, 9},
+        {TypeEnnemi::Viseur, 1200.0f, 4, 10},
+    };
+    Declencheur declencheur;
+    declencheur.charger(listeTest);
+
     float reserve = 0.0f;
     Uint64 precedent = SDL_GetTicksNS();
 
@@ -130,6 +143,7 @@ int main(int, char **)
             // PROVISOIRE : partie perdue = tout est figé (avant l'écran de défaite)
             if (!monde.estPerdu())
             {
+                declencheur.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT, monde);
                 monde.mettreAJour(PAS_FIXE, entrees);
                 parallaxe.mettreAJour(PAS_FIXE, VITESSE_DEFILEMENT_DEFAUT);
             }
@@ -152,6 +166,14 @@ int main(int, char **)
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteProjectiles.c_str());
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 16, texteScore.c_str());
+
+        const std::string texteDistance =
+            "Distance : " + std::to_string(static_cast<int>(declencheur.getDistance()));
+        const std::string texteEnnemis =
+            "Ennemis : " + std::to_string(monde.getEnnemis().size());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 32, texteDistance.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 48, texteEnnemis.c_str());
+
         // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
         if (monde.estPerdu())
         {
