@@ -174,6 +174,14 @@ int main(int, char **)
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 32, texteDistance.c_str());
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 48, texteEnnemis.c_str());
 
+                // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du niveau
+        const float distanceProchaine = declencheur.getDistanceProchaine();
+        const std::string texteProchaine =
+            distanceProchaine >= 0.0f
+                ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
+                : "Prochaine : aucune";
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 64, texteProchaine.c_str());
+
         // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
         if (monde.estPerdu())
         {

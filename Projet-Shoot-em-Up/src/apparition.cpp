@@ -32,3 +32,13 @@ float Declencheur::getDistance() const
 {
     return distance;
 }
+
+float Declencheur::getDistanceProchaine() const
+{
+    if (estTermine())
+    {
+        return -1.0f;
+    }
+
+    return apparitions[prochaine].distance;
+}
