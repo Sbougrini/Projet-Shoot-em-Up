@@ -17,7 +17,10 @@ class Monde
 public:
     Monde();
     void mettreAJour(float duree, const Entrees &entrees);
-    void faireApparaitre(TypeEnnemi type, int couloir);
+    void faireApparaitre(TypeEnnemi type, int entree);
+    void viderProjectiles();
+    void preparerNiveauSuivant();
+    bool plusAucunEnnemi() const;
     bool estPerdu() const;
 
 

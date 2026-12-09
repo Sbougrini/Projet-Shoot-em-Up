@@ -164,6 +164,28 @@ void Monde::faireApparaitre(TypeEnnemi type, int entree)
     ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
 }
 
+void Monde::viderProjectiles()
+{
+    for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
+    {
+        if (projectiles[i].actif)
+        {
+            libererProjectile(i);
+        }
+    }
+}
+
+void Monde::preparerNiveauSuivant()
+{
+    viderProjectiles();
+    ennemis.clear();
+}
+
+bool Monde::plusAucunEnnemi() const
+{
+    return ennemis.empty();
+}
+
 bool Monde::estPerdu() const
 {    
     return joueur.getVies() <= 0;

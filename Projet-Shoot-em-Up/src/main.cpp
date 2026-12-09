@@ -121,6 +121,22 @@ int main(int, char **)
                 monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
                                       std::rand() % NOMBRE_ENTREES);
             }
+            // TEST TEMPORAIRE : N = fin de niveau (remplacée par la transition de jeu,
+            // Astor)
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_N)
+            {
+                monde.preparerNiveauSuivant();
+            }
+            // TEST TEMPORAIRE : R = nouvelle partie (remplacée par "rejouer" dans jeu,
+            // Astor)
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_R)
+            {
+                monde = Monde{}; // monde neuf : joueur, score, ennemis, pool
+                declencheur.charger(
+                    listeTest); // les apparitions repartent de la distance 0
+            }
         }
         if (!enCours)
             break;
