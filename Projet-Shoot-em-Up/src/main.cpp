@@ -4,9 +4,17 @@
 #include <SDL3/SDL_main.h>
 #include <algorithm>
 #include <string>
+#include "niveau.hpp"
 
 int main(int, char **)
 {
+    std::vector<std::string> niveau;
+    try
+    {
+        niveau = LireFichier("Niveaux 1.txt");
+    }
+
+
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
         SDL_Log("Initialisation : %s", SDL_GetError());
