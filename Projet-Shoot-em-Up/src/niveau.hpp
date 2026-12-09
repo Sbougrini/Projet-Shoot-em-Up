@@ -1,5 +1,6 @@
 #pragma once
-#include <vector>
 #include <string>
+#include <vector>
 
-std::vector<std::string> LireFichier(const std::string &cheminFichier);
+// Lit un fichier du dossier "niveaux" (à côté de l'exécutable), ligne par ligne
+std::vector<std::string> lireFichier(const std::string &nomFichier);
