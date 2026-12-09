@@ -1,6 +1,7 @@
 #pragma once
 #include "joueur.hpp"
 #include "projectile.hpp"
+#include "ennemi.hpp"
 #include <vector>
 
 struct Entrees
@@ -16,7 +17,12 @@ class Monde
 public:
     Monde();
     void mettreAJour(float duree, const Entrees &entrees);
+    void faireApparaitre(TypeEnnemi type, int couloir);
+    bool estPerdu() const;
+
+
     const Joueur &getJoueur() const;
+    const std::vector<Ennemi> &getEnnemis() const;
     const std::vector<Projectile> &getProjectiles() const;
     int getScore() const;
     int nombreDeProjectilesActifs() const;
@@ -24,9 +30,15 @@ public:
 private:
     Joueur joueur;
     std::vector<Projectile> projectiles;
+    std::vector<Ennemi> ennemis;
     std::vector<int> indicesLibres;
-    int score = 0;
+    int score = 0;    
 
     void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp);
+    void tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
+                       float ecart, float vitesse);
+    void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
+                     float vitesse);
+    void lancerMotif(const Ennemi &ennemi);
     void libererProjectile(int indice);
 };
