@@ -1,10 +1,11 @@
 #include "affichage.hpp"
 #include "apparition.hpp"
+#include "champEtoiles.hpp"
 #include "constantes.hpp"
+#include "interface.hpp"
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
-#include "champEtoiles.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -87,7 +88,7 @@ int main(int, char **)
     Parallaxe parallaxe;
     parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
     parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
-    
+
     ChampEtoiles champEtoiles;
     champEtoiles.initialiser(NOMBRE_ETOILES);
 
@@ -204,20 +205,20 @@ int main(int, char **)
 
         dessinerMonde(rendu, monde);
 
+        dessinerHUD(rendu, monde, niveau, declencheur);
+
         const std::string texteProjectiles =
             "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
-        const std::string texteScore = "Score : " + std::to_string(monde.getScore());
 
         SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y, texteProjectiles.c_str());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 16, texteScore.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 100, texteProjectiles.c_str());
 
         const std::string texteDistance =
             "Distance : " + std::to_string(static_cast<int>(declencheur.getDistance()));
         const std::string texteEnnemis =
             "Ennemis : " + std::to_string(monde.getEnnemis().size());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 32, texteDistance.c_str());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 48, texteEnnemis.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 116, texteDistance.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 132, texteEnnemis.c_str());
 
         // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du niveau
         const float distanceProchaine = declencheur.getDistanceProchaine();
@@ -225,7 +226,7 @@ int main(int, char **)
             distanceProchaine >= 0.0f
                 ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
                 : "Prochaine : aucune";
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 64, texteProchaine.c_str());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
 
         // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
         if (monde.estPerdu())
