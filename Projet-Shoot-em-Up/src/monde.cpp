@@ -83,6 +83,24 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 
     boss.mettreAJour(duree);
+
+    if (boss.peutTirer())
+    {
+        if (boss.getPhase() == PhaseBoss::Phase1)
+        {
+            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1,
+                             VITESSE_BALLES_BOSS_1, boss.getAngleTrou(),
+                             LARGEUR_TROU_BOSS_1);
+        }
+        else
+        {
+            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2,
+                             VITESSE_BALLES_BOSS_2, boss.getAngleTrou(),
+                             LARGEUR_TROU_BOSS_2);
+        }
+        boss.tirer();
+    }
+
     if (boss.getPhase() == PhaseBoss::Transition)
     {
         viderProjectiles();
@@ -254,6 +272,22 @@ void Monde::tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
     tirerEventail(origine, angleDepart, nombreBalles, ecart, vitesse);
 }
 
+void Monde::tirerAnneauTroue(Vecteur2 origine, int nombreBalles, float vitesse,
+                             float angleTrou, float largeurTrou)
+{
+    const float ecart = 2 * PI / nombreBalles;
+    for (int i = 0; i < nombreBalles; ++i)
+    {
+        const float angle = static_cast<float>(i) * ecart;
+        if (std::fabs(angle - angleTrou) < largeurTrou / 2)
+        {
+            continue;
+        }
+        const Vecteur2 vitesseBalle{std::cos(angle) * vitesse, std::sin(angle) * vitesse};
+        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi);
+    }
+}
+
 void Monde::lancerMotif(const Ennemi &ennemi)
 {
     const Vecteur2 positionEnnemi = ennemi.getPosition();
@@ -274,6 +308,11 @@ void Monde::lancerMotif(const Ennemi &ennemi)
     }
     break;
     }
+}
+
+const Boss &Monde::getBoss() const
+{
+    return boss;
 }
 
 const Joueur &Monde::getJoueur() const

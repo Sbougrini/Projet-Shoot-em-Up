@@ -46,6 +46,8 @@ private:
                        float ecart, float vitesse);
     void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
                      float vitesse);
+    void tirerAnneauTroue(Vecteur2 origine, int nombreBalles, float vitesse,
+                          float angleTrou, float largeurTrou);
     void lancerMotif(const Ennemi &ennemi);
     void libererProjectile(int indice);
 };

@@ -61,4 +61,15 @@ constexpr float VITESSE_DEFILEMENT_DEFAUT = 120.0f;
 constexpr float PI = std::numbers::pi_v<float>;
 constexpr float DEGRE = PI / 180.0f;
 
-constexpr float POINTS_BOSS = 5000;
+// BOSS
+
+constexpr float POINTS_BOSS = 5000;					// Score
+constexpr float RAYON_AVERTISSEMENT = 60.0f;
+// Phase 1
+constexpr int NOMBRE_BALLES_BOSS_1 = 36;
+constexpr float VITESSE_BALLES_BOSS_1 = 160.0f;
+constexpr float LARGEUR_TROU_BOSS_1 = 40 * DEGRE;
+// Phase 2
+constexpr int NOMBRE_BALLES_BOSS_2 = 48;
+constexpr float VITESSE_BALLES_BOSS_2 = 220.0f;
+constexpr float LARGEUR_TROU_BOSS_2 = 30 * DEGRE;
