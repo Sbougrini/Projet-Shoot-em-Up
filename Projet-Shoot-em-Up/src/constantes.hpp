@@ -38,6 +38,8 @@ constexpr float RAYON_HITBOX_JOUEUR = 4.0f;
 constexpr float LARGEUR_CASE_JOUEUR = 32.0f;
 constexpr float HAUTEUR_CASE_JOUEUR = 64.0f;
 constexpr float TAILLE_SPRITE_JOUEUR = 24.0f;
+constexpr float ECHELLE_SPRITE_JOUEUR = 2.0f;
+constexpr float DECALAGE_X_POSE_DROITE = 4.0f;
 constexpr int VIES_DEPART = 3;
 constexpr float DUREE_INVULNERABILITE = 2.0f;
 

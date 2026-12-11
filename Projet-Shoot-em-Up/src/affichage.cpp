@@ -72,9 +72,12 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
     const float caseX = (direction == 0) ? 0.0f : LARGEUR_CASE_JOUEUR;
     const SDL_FRect source{caseX, 0.0f, LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
     const SDL_FlipMode retournement = direction > 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-    const SDL_FRect destination{positionJoueur.x - LARGEUR_CASE_JOUEUR / 2,
-                                positionJoueur.y - HAUTEUR_CASE_JOUEUR / 2,
-                                LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
+    const float decalageX = (direction == 0.0f) ? DECALAGE_X_POSE_DROITE : 0.0f;
+    const SDL_FRect destination{
+        (positionJoueur.x - (LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) + decalageX,
+        (positionJoueur.y - (HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) + 8.0f,
+        LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR,
+        HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR};
     SDL_RenderTextureRotated(rendu, texJoueur, &source, &destination, 0.0f, nullptr,
                              retournement);
 
