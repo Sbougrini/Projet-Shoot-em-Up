@@ -16,6 +16,14 @@ constexpr float HUD_LARGEUR = LARGEUR_FENETRE - HUD_X - MARGE;
 
 constexpr float HAUTEUR_BROUILLARD = 150.0f;
 
+// CHAMP ETOILES
+
+constexpr float FOCALE = 1.0f;
+constexpr float Z_MIN = 1.0f;
+constexpr float Z_MAX = 4.0f;
+constexpr int NOMBRE_ETOILES = 150;
+constexpr float TAILLE_ETOILE_MAX = 4.0f;
+
 // ENTREES
 
 constexpr int NOMBRE_ENTREES = 8;

@@ -161,6 +161,7 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     <ClCompile Include="src\apparition.cpp" />
     <ClCompile Include="src\audio.cpp" />
     <ClCompile Include="src\boss.cpp" />
+    <ClCompile Include="src\champEtoiles.cpp" />
     <ClCompile Include="src\ennemi.cpp" />
     <ClCompile Include="src\interface.cpp" />
     <ClCompile Include="src\jeu.cpp" />
@@ -177,6 +178,7 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     <ClInclude Include="src\apparition.hpp" />
     <ClInclude Include="src\audio.hpp" />
     <ClInclude Include="src\boss.hpp" />
+    <ClInclude Include="src\champEtoiles.hpp" />
     <ClInclude Include="src\constantes.hpp" />
     <ClInclude Include="src\ennemi.hpp" />
     <ClInclude Include="src\interface.hpp" />

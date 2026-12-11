@@ -4,6 +4,7 @@
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
+#include "champEtoiles.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -86,7 +87,9 @@ int main(int, char **)
     Parallaxe parallaxe;
     parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
     parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
-    parallaxe.ajouterCalque(texParticules, FACTEUR_PARTICULES);
+    
+    ChampEtoiles champEtoiles;
+    champEtoiles.initialiser(NOMBRE_ETOILES);
 
     Monde monde;
 
@@ -180,6 +183,7 @@ int main(int, char **)
                 declencheur.mettreAJour(PAS_FIXE, niveau.vitesse, monde);
                 monde.mettreAJour(PAS_FIXE, entrees);
                 parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
+                champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
             }
             // Toujours consommer la réserve, sinon cette boucle ne finit jamais
             reserve -= PAS_FIXE;
@@ -190,6 +194,7 @@ int main(int, char **)
 
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
         parallaxe.dessiner(rendu);
+        champEtoiles.dessiner(rendu);
 
         const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR, HAUTEUR_BROUILLARD};
         const SDL_FRect brouillardBas{AIRE_X, AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
