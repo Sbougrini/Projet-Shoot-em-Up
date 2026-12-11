@@ -1,1 +1,61 @@
 #pragma once
+#include "constantes.hpp"
+#include "vecteur.hpp"
+
+enum class PhaseBoss
+{
+    Entree,
+    Phase1,
+    Transition,
+    Phase2,
+    Detruit
+};
+
+enum class EtatAttaque
+{
+    Avertissement,
+    Salve,
+    Repos
+};
+
+class Boss
+{
+public:
+    void activer();
+    void mettreAJour(float duree);
+    bool toucher();
+    bool peutTirer() const;
+    void tirer();
+
+    bool estActif() const;
+    bool estDetruit() const;
+    bool estVulnerable() const;
+    Vecteur2 getPosition() const;
+    float getRayon() const;
+    int getPv() const;
+    int getPvMax() const;
+    PhaseBoss getPhase() const;
+    EtatAttaque getEtatAttaque() const;
+    float getAngleTrou() const;
+    float getMinuteur() const;
+
+private:
+    Vecteur2 position = {};
+    Vecteur2 cible = {};
+    int pv = 0;
+    int pvMax = 0;
+    PhaseBoss phase = PhaseBoss::Entree;
+    EtatAttaque etatAttaque = EtatAttaque::Avertissement;
+    float minuteur = 0.0f;
+    float angleTrou = 0.0f;
+    bool actif = false;
+
+    static constexpr int PV_BOSS = 300;
+    static constexpr float RAYON_BOSS = 40.0f;
+    static constexpr float VITESSE_ENTREE_BOSS = 80.0f;
+    static constexpr float DUREE_AVERTISSEMENT = 0.8f;
+    static constexpr float DUREE_REPOS = 1.0f;
+    static constexpr float DUREE_TRANSITION = 1.5f;
+
+    void commencerAttaque();
+};
