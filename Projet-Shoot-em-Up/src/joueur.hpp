@@ -14,6 +14,7 @@ public:
     Vecteur2 getPosition() const;
     int getVies() const;
     bool estEnFocus() const;
+    float getDirectionX() const;
 
 private:
     static constexpr float DISTANCE_BAS_DEPART = 64.0f;
@@ -23,4 +24,5 @@ private:
     int vies = VIES_DEPART;
     float minuteurInvulnerabilite = 0.0f;
     float minuteurTir = 0.0f;
+    float directionX = 0.0f;
 };

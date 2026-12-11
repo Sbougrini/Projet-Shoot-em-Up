@@ -47,6 +47,10 @@ void ChampEtoiles::dessiner(SDL_Renderer *rendu) const
 {
     constexpr float PROCHE_R = 255.0f, PROCHE_G = 255.0f, PROCHE_B = 255.0f;
     constexpr float LOIN_R = 92.0f, LOIN_G = 102.0f, LOIN_B = 153.0f;
+    const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
+                        static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
+
+    SDL_SetRenderClipRect(rendu, &zone);
 
     for (const Etoile &etoile : etoiles)
     {
@@ -63,4 +67,5 @@ void ChampEtoiles::dessiner(SDL_Renderer *rendu) const
                               taille};
         SDL_RenderFillRect(rendu, &carre);
     }
+    SDL_SetRenderClipRect(rendu, nullptr);
 }
