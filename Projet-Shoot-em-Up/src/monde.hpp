@@ -2,6 +2,7 @@
 #include "joueur.hpp"
 #include "projectile.hpp"
 #include "ennemi.hpp"
+#include "boss.hpp"
 #include <vector>
 
 struct Entrees
@@ -18,12 +19,14 @@ public:
     Monde();
     void mettreAJour(float duree, const Entrees &entrees);
     void faireApparaitre(TypeEnnemi type, int entree);
+    void faireApparaitreBoss();
     void viderProjectiles();
     void preparerNiveauSuivant();
     bool plusAucunEnnemi() const;
     bool estPerdu() const;
+    bool estGagne() const;
 
-
+    const Boss &getBoss() const;
     const Joueur &getJoueur() const;
     const std::vector<Ennemi> &getEnnemis() const;
     const std::vector<Projectile> &getProjectiles() const;
@@ -31,6 +34,7 @@ public:
     int nombreDeProjectilesActifs() const;
 
 private:
+    Boss boss;
     Joueur joueur;
     std::vector<Projectile> projectiles;
     std::vector<Ennemi> ennemis;

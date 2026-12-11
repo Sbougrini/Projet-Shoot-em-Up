@@ -82,6 +82,12 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         ennemi.mettreAJour(duree);
     }
 
+    boss.mettreAJour(duree);
+    if (boss.getPhase() == PhaseBoss::Transition)
+    {
+        viderProjectiles();
+    }
+
     // Collisions : chaque tir du joueur contre chaque ennemi
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
     {
@@ -98,12 +104,30 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             {
                 continue;
             }
+
             libererProjectile(i); // la balle disparaît au contact
             if (ennemi.toucher()) // vrai seulement pour le coup qui le détruit
             {
                 score += ennemi.getPoints();
             }
+
             break; // un projectile touche au plus une cible (CDC)
+        }
+
+        if (!projectile.actif)
+        {
+            continue;
+        }
+
+        if (!boss.estActif() || !cerclesSeTouchent(projectile.position, projectile.rayon,
+                                                   boss.getPosition(), boss.getRayon()))
+        {
+            continue;
+        }
+        libererProjectile(i);
+        if (boss.toucher())
+        {
+            score += POINTS_BOSS;
         }
     }
 
@@ -134,9 +158,17 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         {
             continue;
         }
-        if (cerclesSeTouchent(ennemi.getPosition(), ennemi.getRayon(), positionJoueur, RAYON_HITBOX_JOUEUR)) {
+        if (cerclesSeTouchent(ennemi.getPosition(), ennemi.getRayon(), positionJoueur,
+                              RAYON_HITBOX_JOUEUR))
+        {
             joueur.recevoirCoup();
         }
+    }
+
+    if (boss.estActif() && cerclesSeTouchent(boss.getPosition(), boss.getRayon(),
+                                             positionJoueur, RAYON_HITBOX_JOUEUR))
+    {
+        joueur.recevoirCoup();
     }
 
     for (int i = static_cast<int>(ennemis.size()) - 1; i >= 0; --i)
@@ -164,6 +196,11 @@ void Monde::faireApparaitre(TypeEnnemi type, int entree)
     ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
 }
 
+void Monde::faireApparaitreBoss()
+{
+    boss.activer();
+}
+
 void Monde::viderProjectiles()
 {
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
@@ -187,8 +224,13 @@ bool Monde::plusAucunEnnemi() const
 }
 
 bool Monde::estPerdu() const
-{    
+{
     return joueur.getVies() <= 0;
+}
+
+bool Monde::estGagne() const
+{
+    return boss.estDetruit();
 }
 
 void Monde::tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
@@ -215,7 +257,8 @@ void Monde::tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
 void Monde::lancerMotif(const Ennemi &ennemi)
 {
     const Vecteur2 positionEnnemi = ennemi.getPosition();
-    switch (ennemi.getType()) {
+    switch (ennemi.getType())
+    {
     case TypeEnnemi::Droit:
         tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT);
         break;

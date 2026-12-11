@@ -60,3 +60,5 @@ constexpr float VITESSE_DEFILEMENT_DEFAUT = 120.0f;
 
 constexpr float PI = std::numbers::pi_v<float>;
 constexpr float DEGRE = PI / 180.0f;
+
+constexpr float POINTS_BOSS = 5000;
