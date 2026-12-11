@@ -38,10 +38,13 @@ public:
     EtatAttaque getEtatAttaque() const;
     float getAngleTrou() const;
     float getMinuteur() const;
+    bool estEnRage() const;
+    Vecteur2 getDecalageGrille() const;
 
 private:
     Vecteur2 position = {};
     Vecteur2 cible = {};
+    Vecteur2 decalageGrille = {};
     int pv = 0;
     int pvMax = 0;
     PhaseBoss phase = PhaseBoss::Entree;
@@ -56,6 +59,7 @@ private:
     static constexpr float DUREE_AVERTISSEMENT = 0.8f;
     static constexpr float DUREE_REPOS = 1.0f;
     static constexpr float DUREE_TRANSITION = 1.5f;
+    static constexpr float DUREE_GRILLE = 1.0f;
 
     void commencerAttaque();
 };

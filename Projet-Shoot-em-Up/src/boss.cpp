@@ -59,6 +59,11 @@ void Boss::mettreAJour(float duree)
             }
             break;
         case EtatAttaque::Salve:
+            if (phase == PhaseBoss::Phase2 && minuteur >= DUREE_GRILLE)
+            {
+                etatAttaque = EtatAttaque::Repos;
+                minuteur = 0.0f;
+            }
             break;
         case EtatAttaque::Repos:
             if (minuteur >= DUREE_REPOS)
@@ -107,8 +112,7 @@ bool Boss::toucher()
 
 bool Boss::peutTirer() const
 {
-    if (actif && etatAttaque == EtatAttaque::Salve &&
-        (phase == PhaseBoss::Phase1 || phase == PhaseBoss::Phase2))
+    if (actif && etatAttaque == EtatAttaque::Salve && phase == PhaseBoss::Phase1)
     {
         return true;
     }
@@ -176,9 +180,20 @@ float Boss::getMinuteur() const
     return minuteur;
 }
 
+bool Boss::estEnRage() const
+{
+    return phase == PhaseBoss::Phase2 && pv <= pvMax / 4;
+}
+
+Vecteur2 Boss::getDecalageGrille() const
+{
+    return decalageGrille;
+}
+
 void Boss::commencerAttaque()
 {
     etatAttaque = EtatAttaque::Avertissement;
     minuteur = 0.0f;
     angleTrou = nouvelAngleTrou();
+    decalageGrille = {auHasard(0, ESPACEMENT_GRILLE), auHasard(0, ESPACEMENT_GRILLE)};
 }

@@ -15,6 +15,27 @@ bool cerclesSeTouchent(Vecteur2 centreA, float rayonA, Vecteur2 centreB, float r
     return dx * dx + dy * dy < sommeRayons * sommeRayons;
 }
 
+bool toucheGrille(Vecteur2 position, float rayon, Vecteur2 decalage)
+{
+    for (float x = AIRE_X + decalage.x; x < AIRE_X + AIRE_LARGEUR; x += ESPACEMENT_GRILLE)
+    {
+        if (std::fabs(position.x - x) < rayon + EPAISSEUR_GRILLE / 2)
+        {
+            return true;
+        }
+    }
+
+    for (float y = AIRE_Y + decalage.y; y < AIRE_Y + AIRE_HAUTEUR; y += ESPACEMENT_GRILLE)
+    {
+        if (std::fabs(position.y - y) < rayon + EPAISSEUR_GRILLE / 2)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 struct PointEntree
 {
     Vecteur2 position;
@@ -185,6 +206,13 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
 
     if (boss.estActif() && cerclesSeTouchent(boss.getPosition(), boss.getRayon(),
                                              positionJoueur, RAYON_HITBOX_JOUEUR))
+    {
+        joueur.recevoirCoup();
+    }
+
+    if (boss.getPhase() == PhaseBoss::Phase2 &&
+        boss.getEtatAttaque() == EtatAttaque::Salve &&
+        toucheGrille(positionJoueur, RAYON_HITBOX_JOUEUR, boss.getDecalageGrille()))
     {
         joueur.recevoirCoup();
     }

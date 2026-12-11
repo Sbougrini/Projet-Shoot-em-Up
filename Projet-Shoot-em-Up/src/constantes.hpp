@@ -63,7 +63,7 @@ constexpr float DEGRE = PI / 180.0f;
 
 // BOSS
 
-constexpr float POINTS_BOSS = 5000;					// Score
+constexpr int POINTS_BOSS = 5000; // Score
 constexpr float RAYON_AVERTISSEMENT = 60.0f;
 // Phase 1
 constexpr int NOMBRE_BALLES_BOSS_1 = 36;
@@ -73,3 +73,5 @@ constexpr float LARGEUR_TROU_BOSS_1 = 40 * DEGRE;
 constexpr int NOMBRE_BALLES_BOSS_2 = 48;
 constexpr float VITESSE_BALLES_BOSS_2 = 220.0f;
 constexpr float LARGEUR_TROU_BOSS_2 = 30 * DEGRE;
+constexpr float ESPACEMENT_GRILLE = 60.0f;
+constexpr float EPAISSEUR_GRILLE = 6.0f;
