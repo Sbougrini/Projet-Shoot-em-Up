@@ -1,6 +1,7 @@
 #include "affichage.hpp"
 #include "constantes.hpp"
 #include "joueur.hpp"
+#include <cmath>
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur)
 {
@@ -36,6 +37,70 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
             break;
         }
         SDL_RenderFillRect(rendu, &carre);
+    }
+
+    // PROVISOIRE : le boss en carré coloré selon sa phase (remplacé plus tard par un
+    // sprite)
+    const Boss &boss = monde.getBoss();
+    if (boss.estActif())
+    {
+        // Pendant la transition, il clignote : dessiné 0,1 s sur 0,2 s
+        const bool visible = boss.getPhase() != PhaseBoss::Transition ||
+                             std::fmod(boss.getMinuteur(), 0.2f) < 0.1f;
+        if (visible)
+        {
+            switch (boss.getPhase())
+            {
+            case PhaseBoss::Entree:
+                SDL_SetRenderDrawColor(rendu, 140, 140, 140, 255); // gris : invulnérable
+                break;
+            case PhaseBoss::Phase2:
+                SDL_SetRenderDrawColor(rendu, 230, 40, 90, 255); // rouge : phase 2
+                break;
+            default:
+                SDL_SetRenderDrawColor(rendu, 180, 80, 220,
+                                       255); // violet : phase 1, transition
+                break;
+            }
+            const Vecteur2 positionBoss = boss.getPosition();
+            const float rayonBoss = boss.getRayon();
+            const SDL_FRect carreBoss{positionBoss.x - rayonBoss,
+                                      positionBoss.y - rayonBoss, 2 * rayonBoss,
+                                      2 * rayonBoss};
+            SDL_RenderFillRect(rendu, &carreBoss);
+        }
+
+        if (boss.getEtatAttaque() == EtatAttaque::Avertissement &&
+            (boss.getPhase() == PhaseBoss::Phase1 ||
+             boss.getPhase() == PhaseBoss::Phase2))
+        {
+
+            const bool enPhase2 = boss.getPhase() == PhaseBoss::Phase2;
+            const int nombrePoints =
+                enPhase2 ? NOMBRE_BALLES_BOSS_2 : NOMBRE_BALLES_BOSS_1;
+            const float largeurTrou =
+                enPhase2 ? LARGEUR_TROU_BOSS_2 : LARGEUR_TROU_BOSS_1;
+
+            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(rendu, 255, 255, 255, 120);
+
+            const Vecteur2 centre = boss.getPosition();
+            const float ecart = 2 * PI / nombrePoints;
+
+            for (int i = 0; i < nombrePoints; ++i)
+            {
+                const float angle = static_cast<float>(i) * ecart;
+                if (std::fabs(angle - boss.getAngleTrou()) < largeurTrou / 2)
+                {
+                    continue;
+                }
+                const float x = centre.x + std::cos(angle) * RAYON_AVERTISSEMENT;
+                const float y = centre.y + std::sin(angle) * RAYON_AVERTISSEMENT;
+                const SDL_FRect point{x - 2.0f, y - 2.0f, 4.0f, 4.0f};
+                SDL_RenderFillRect(rendu, &point);
+            }
+            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
+        }
     }
 
     // Les projectiles actifs : petits carrés jaunes centrés sur leur position
@@ -74,7 +139,8 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
     const SDL_FlipMode retournement = direction > 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
     const float decalageX = (direction == 0.0f) ? DECALAGE_X_POSE_DROITE : 0.0f;
     const SDL_FRect destination{
-        (positionJoueur.x - (LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) + decalageX,
+        (positionJoueur.x - (LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) +
+            decalageX,
         (positionJoueur.y - (HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) + 8.0f,
         LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR,
         HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR};

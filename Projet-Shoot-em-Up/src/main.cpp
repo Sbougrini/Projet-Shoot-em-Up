@@ -163,6 +163,12 @@ int main(int, char **)
                 declencheur.charger(
                     niveau.apparitions); // les apparitions repartent de la distance 0
             }
+            // TEST TEMPORAIRE : B = faire apparaître le boss
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_B)
+            {
+                monde.faireApparaitreBoss();
+            }
         }
         if (!enCours)
             break;
@@ -231,6 +237,12 @@ int main(int, char **)
                 ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
                 : "Prochaine : aucune";
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
+
+        // PROVISOIRE : PV du boss (en attendant sa barre dans le HUD)
+        const Boss &bossDebug = monde.getBoss();
+        const std::string texteBoss = "Boss : " + std::to_string(bossDebug.getPv()) +
+                                      " / " + std::to_string(bossDebug.getPvMax());
+        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 164, texteBoss.c_str());
 
         // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
         if (monde.estPerdu())
