@@ -1,14 +1,15 @@
 #include "affichage.hpp"
 #include "constantes.hpp"
+#include "joueur.hpp"
 
-void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
+void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur)
 {
-    
+
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
     SDL_SetRenderClipRect(rendu, &zone);
 
-    // Les ennemis actifs : carrés rouges    
+    // Les ennemis actifs : carrés rouges
     for (const Ennemi &ennemi : monde.getEnnemis())
     {
         if (!ennemi.estActif())
@@ -34,11 +35,11 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
             SDL_SetRenderDrawColor(rendu, 255, 150, 40, 255); // orange
             break;
         }
-        SDL_RenderFillRect(rendu, &carre);        
+        SDL_RenderFillRect(rendu, &carre);
     }
 
     // Les projectiles actifs : petits carrés jaunes centrés sur leur position
-    
+
     for (const Projectile &projectile : monde.getProjectiles())
     {
         if (!projectile.actif)
@@ -58,28 +59,24 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde)
         else
         {
             SDL_SetRenderDrawColor(rendu, 255, 70, 200, 255); // rose vif
-        }        
+        }
         SDL_RenderFillRect(rendu, &carre);
     }
 
     // Le joueur
     const Joueur &joueur = monde.getJoueur();
     const Vecteur2 positionJoueur = joueur.getPosition();
-    const float demiSprite = TAILLE_SPRITE_JOUEUR / 2;
 
     // Le corps : centré sur la position (coin = centre - demi-taille)
-    const SDL_FRect corps{positionJoueur.x - demiSprite, positionJoueur.y - demiSprite,
-                          TAILLE_SPRITE_JOUEUR, TAILLE_SPRITE_JOUEUR};
-    if (joueur.estInvulnerable())
-    {
-        // rouge clair : invulnérable
-        SDL_SetRenderDrawColor(rendu, 255, 120, 120, 255);
-    }
-    else
-    {
-        SDL_SetRenderDrawColor(rendu, 90, 170, 255, 255); // bleu : normal
-    }
-    SDL_RenderFillRect(rendu, &corps);
+    const float direction = joueur.getDirectionX();
+    const float caseX = (direction == 0) ? 0.0f : LARGEUR_CASE_JOUEUR;
+    const SDL_FRect source{caseX, 0.0f, LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
+    const SDL_FlipMode retournement = direction > 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+    const SDL_FRect destination{positionJoueur.x - LARGEUR_CASE_JOUEUR / 2,
+                                positionJoueur.y - HAUTEUR_CASE_JOUEUR / 2,
+                                LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
+    SDL_RenderTextureRotated(rendu, texJoueur, &source, &destination, 0.0f, nullptr,
+                             retournement);
 
     // La hitbox, seulement en focus : petit carré blanc par-dessus le corps
     if (joueur.estEnFocus())

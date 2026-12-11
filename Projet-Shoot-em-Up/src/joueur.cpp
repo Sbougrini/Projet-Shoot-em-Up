@@ -5,6 +5,7 @@
 void Joueur::mettreAJour(float duree, float dx, float dy, bool focusActif)
 {
     focus = focusActif;
+    directionX = dx;
     const float vitesse = focus ? VITESSE_FOCUS : VITESSE_JOUEUR;
 
     const float longueur = std::sqrt(dx * dx + dy * dy);
@@ -69,4 +70,9 @@ int Joueur::getVies() const
 bool Joueur::estEnFocus() const
 {
     return focus;
+}
+
+float Joueur::getDirectionX() const
+{
+    return directionX;
 }

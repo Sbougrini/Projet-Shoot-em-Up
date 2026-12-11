@@ -65,8 +65,10 @@ int main(int, char **)
     SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
     SDL_Texture *texBrouillardHaut = chargerImage(rendu, "brouillard_haut.png");
     SDL_Texture *texBrouillardBas = chargerImage(rendu, "brouillard_bas.png");
+    SDL_Texture *texJoueur = chargerImage(rendu, "joueur.png");
+    SDL_SetTextureScaleMode(texJoueur, SDL_SCALEMODE_NEAREST);
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
-        texBrouillardHaut == nullptr || texBrouillardBas == nullptr)
+        texBrouillardHaut == nullptr || texBrouillardBas == nullptr || texJoueur == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -74,6 +76,7 @@ int main(int, char **)
         SDL_DestroyTexture(texParticules);
         SDL_DestroyTexture(texBrouillardHaut);
         SDL_DestroyTexture(texBrouillardBas);
+        SDL_DestroyTexture(texJoueur);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -108,6 +111,7 @@ int main(int, char **)
         SDL_DestroyTexture(texParticules);
         SDL_DestroyTexture(texBrouillardHaut);
         SDL_DestroyTexture(texBrouillardBas);
+        SDL_DestroyTexture(texJoueur);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -202,7 +206,7 @@ int main(int, char **)
         SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
         SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
 
-        dessinerMonde(rendu, monde);
+        dessinerMonde(rendu, monde, texJoueur);
 
         const std::string texteProjectiles =
             "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
@@ -244,6 +248,7 @@ int main(int, char **)
     SDL_DestroyTexture(texParticules);
     SDL_DestroyTexture(texBrouillardHaut);
     SDL_DestroyTexture(texBrouillardBas);
+    SDL_DestroyTexture(texJoueur);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
