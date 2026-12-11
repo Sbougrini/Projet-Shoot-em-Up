@@ -62,12 +62,17 @@ int main(int, char **)
     SDL_Texture *texFond = chargerImage(rendu, "fond.png");
     SDL_Texture *texBrume = chargerImage(rendu, "brume.png");
     SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
-    if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr)
+    SDL_Texture *texBrouillardHaut = chargerImage(rendu, "brouillard_haut.png");
+    SDL_Texture *texBrouillardBas = chargerImage(rendu, "brouillard_bas.png");
+    if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
+        texBrouillardHaut == nullptr || texBrouillardBas == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
         SDL_DestroyTexture(texBrume);
         SDL_DestroyTexture(texParticules);
+        SDL_DestroyTexture(texBrouillardHaut);
+        SDL_DestroyTexture(texBrouillardBas);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -98,6 +103,8 @@ int main(int, char **)
         SDL_DestroyTexture(texFond);
         SDL_DestroyTexture(texBrume);
         SDL_DestroyTexture(texParticules);
+        SDL_DestroyTexture(texBrouillardHaut);
+        SDL_DestroyTexture(texBrouillardBas);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -184,6 +191,12 @@ int main(int, char **)
         SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
         parallaxe.dessiner(rendu);
 
+        const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR, HAUTEUR_BROUILLARD};
+        const SDL_FRect brouillardBas{AIRE_X, AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
+                                      AIRE_LARGEUR, HAUTEUR_BROUILLARD};
+        SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
+        SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
+
         dessinerMonde(rendu, monde);
 
         const std::string texteProjectiles =
@@ -224,6 +237,8 @@ int main(int, char **)
     SDL_DestroyTexture(texFond);
     SDL_DestroyTexture(texBrume);
     SDL_DestroyTexture(texParticules);
+    SDL_DestroyTexture(texBrouillardHaut);
+    SDL_DestroyTexture(texBrouillardBas);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

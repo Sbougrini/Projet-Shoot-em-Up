@@ -14,6 +14,8 @@ constexpr float AIRE_Y = MARGE;
 constexpr float HUD_X = AIRE_X + AIRE_LARGEUR + MARGE;
 constexpr float HUD_LARGEUR = LARGEUR_FENETRE - HUD_X - MARGE;
 
+constexpr float HAUTEUR_BROUILLARD = 150.0f;
+
 // ENTREES
 
 constexpr int NOMBRE_ENTREES = 8;
