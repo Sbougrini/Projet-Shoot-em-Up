@@ -65,6 +65,8 @@ constexpr float DEGRE = PI / 180.0f;
 
 constexpr int POINTS_BOSS = 5000; // Score
 constexpr float RAYON_AVERTISSEMENT = 60.0f;
+constexpr float RAYON_ONDE_MAX = 700.0f;
+constexpr int SEGMENTS_ONDE = 64;
 // Phase 1
 constexpr int NOMBRE_BALLES_BOSS_1 = 36;
 constexpr float VITESSE_BALLES_BOSS_1 = 160.0f;

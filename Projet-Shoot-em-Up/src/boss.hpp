@@ -43,6 +43,7 @@ public:
     float getMinuteur() const;
     bool estEnRage() const;
     Vecteur2 getDecalageGrille() const;
+    float getProgressionTransition() const;
 
 private:
     Vecteur2 position = {};

@@ -1,6 +1,7 @@
 #include "affichage.hpp"
 #include "constantes.hpp"
 #include "joueur.hpp"
+#include <array>
 #include <cmath>
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur)
@@ -47,6 +48,8 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         // Pendant la transition, il clignote : dessiné 0,1 s sur 0,2 s
         const bool visible = boss.getPhase() != PhaseBoss::Transition ||
                              std::fmod(boss.getMinuteur(), 0.2f) < 0.1f;
+        const Vecteur2 positionBoss = boss.getPosition();
+        const float rayonBoss = boss.getRayon();
         if (visible)
         {
             switch (boss.getPhase())
@@ -62,12 +65,30 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
                                        255); // violet : phase 1, transition
                 break;
             }
-            const Vecteur2 positionBoss = boss.getPosition();
-            const float rayonBoss = boss.getRayon();
+
             const SDL_FRect carreBoss{positionBoss.x - rayonBoss,
                                       positionBoss.y - rayonBoss, 2 * rayonBoss,
                                       2 * rayonBoss};
             SDL_RenderFillRect(rendu, &carreBoss);
+        }
+
+        if (boss.getPhase() == PhaseBoss::Transition)
+        {
+            const float progression = boss.getProgressionTransition();
+            const float rayon = progression * RAYON_ONDE_MAX;
+            const Uint8 alpha = static_cast<Uint8>(255 * (1 - progression));
+
+            std::array<SDL_FPoint, SEGMENTS_ONDE + 1> points;
+            for (int i = 0; i <= SEGMENTS_ONDE; ++i)
+            {
+                const float angle = static_cast<float>(i) * (2 * PI) / SEGMENTS_ONDE;
+                points[i].x = positionBoss.x + std::cos(angle) * rayon;
+                points[i].y = positionBoss.y + std::sin(angle) * rayon;                
+            }
+            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(rendu, 57, 197, 187, alpha);
+            SDL_RenderLines(rendu, points.data(), SEGMENTS_ONDE + 1);
+            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
         }
 
         if ((boss.getPhase() == PhaseBoss::Phase1 &&

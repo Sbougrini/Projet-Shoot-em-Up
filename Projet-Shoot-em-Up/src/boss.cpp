@@ -1,6 +1,7 @@
 #include "boss.hpp"
 #include <cmath>
 #include <cstdlib>
+#include <algorithm>
 
 namespace
 {
@@ -231,6 +232,11 @@ bool Boss::estEnRage() const
 Vecteur2 Boss::getDecalageGrille() const
 {
     return decalageGrille;
+}
+
+float Boss::getProgressionTransition() const
+{
+    return std::min(1.0f, minuteur / DUREE_TRANSITION);
 }
 
 void Boss::commencerAttaque()
