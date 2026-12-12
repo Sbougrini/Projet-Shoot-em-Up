@@ -107,19 +107,16 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
 
     if (boss.peutTirer())
     {
-        if (boss.getPhase() == PhaseBoss::Phase1)
-        {
-            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1,
-                             VITESSE_BALLES_BOSS_1, boss.getAngleTrou(),
-                             LARGEUR_TROU_BOSS_1);
-        }
-        else
-        {
-            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2,
-                             VITESSE_BALLES_BOSS_2, boss.getAngleTrou(),
-                             LARGEUR_TROU_BOSS_2);
-        }
+        tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1, VITESSE_BALLES_BOSS_1,
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1);
         boss.tirer();
+    }
+
+    if (boss.peutTirerAnneauRage())
+    {
+        tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2, VITESSE_BALLES_BOSS_2,
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2);
+        boss.tirerAnneauRage();
     }
 
     if (boss.getPhase() == PhaseBoss::Transition)

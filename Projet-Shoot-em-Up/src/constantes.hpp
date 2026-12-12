@@ -75,3 +75,9 @@ constexpr float VITESSE_BALLES_BOSS_2 = 220.0f;
 constexpr float LARGEUR_TROU_BOSS_2 = 30 * DEGRE;
 constexpr float ESPACEMENT_GRILLE = 60.0f;
 constexpr float EPAISSEUR_GRILLE = 6.0f;
+
+// Rage
+constexpr float ZONE_RAGE_X_MIN = AIRE_X + 60.0f;
+constexpr float ZONE_RAGE_X_MAX = AIRE_X + AIRE_LARGEUR - 60.0f;
+constexpr float ZONE_RAGE_Y_MIN = AIRE_Y + 80.0f;
+constexpr float ZONE_RAGE_Y_MAX = AIRE_Y + 260.0f;

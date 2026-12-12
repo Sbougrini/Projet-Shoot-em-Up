@@ -1,4 +1,5 @@
 #include "boss.hpp"
+#include <cmath>
 #include <cstdlib>
 
 namespace
@@ -13,6 +14,12 @@ float auHasard(float min, float max)
 float nouvelAngleTrou()
 {
     return auHasard(45.0f * DEGRE, 135.0f * DEGRE);
+}
+
+Vecteur2 nouvelleDestinationRage()
+{
+    return {auHasard(ZONE_RAGE_X_MIN, ZONE_RAGE_X_MAX),
+            auHasard(ZONE_RAGE_Y_MIN, ZONE_RAGE_Y_MAX)};
 }
 
 } // namespace
@@ -49,6 +56,24 @@ void Boss::mettreAJour(float duree)
         break;
     case PhaseBoss::Phase1:
     case PhaseBoss::Phase2:
+        if (estEnRage())
+        {
+            const float dx = destinationRage.x - position.x;
+            const float dy = destinationRage.y - position.y;
+            const float distance = std::sqrt(dx * dx + dy * dy);
+            const float pas = VITESSE_RAGE * duree;
+
+            if (distance <= pas)
+            {
+                position = destinationRage;
+                destinationRage = nouvelleDestinationRage();
+            }
+            else
+            {
+                position.x += dx / distance * pas;
+                position.y += dy / distance * pas;
+            }
+        }
         switch (etatAttaque)
         {
         case EtatAttaque::Avertissement:
@@ -62,11 +87,13 @@ void Boss::mettreAJour(float duree)
             if (phase == PhaseBoss::Phase2 && minuteur >= DUREE_GRILLE)
             {
                 etatAttaque = EtatAttaque::Repos;
+                angleTrou = nouvelAngleTrou();
+                anneauRageTire = false;
                 minuteur = 0.0f;
             }
             break;
         case EtatAttaque::Repos:
-            if (minuteur >= DUREE_REPOS)
+            if (minuteur >= (estEnRage() ? DUREE_REPOS_RAGE : DUREE_REPOS))
             {
                 commencerAttaque();
             }
@@ -77,6 +104,7 @@ void Boss::mettreAJour(float duree)
         if (minuteur >= DUREE_TRANSITION)
         {
             phase = PhaseBoss::Phase2;
+            destinationRage = nouvelleDestinationRage();
             commencerAttaque();
         }
         break;
@@ -123,6 +151,21 @@ void Boss::tirer()
 {
     etatAttaque = EtatAttaque::Repos;
     minuteur = 0.0f;
+}
+
+bool Boss::annonceAnneauRage() const
+{
+    return estEnRage() && etatAttaque == EtatAttaque::Repos && !anneauRageTire;
+}
+
+bool Boss::peutTirerAnneauRage() const
+{
+    return annonceAnneauRage() && minuteur >= DUREE_ANNONCE_RAGE;
+}
+
+void Boss::tirerAnneauRage()
+{
+    anneauRageTire = true;
 }
 
 bool Boss::estActif() const

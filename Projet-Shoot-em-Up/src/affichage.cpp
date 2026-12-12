@@ -70,12 +70,16 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
             SDL_RenderFillRect(rendu, &carreBoss);
         }
 
-        if (boss.getEtatAttaque() == EtatAttaque::Avertissement &&
-            boss.getPhase() == PhaseBoss::Phase1)
+        if ((boss.getPhase() == PhaseBoss::Phase1 &&
+             boss.getEtatAttaque() == EtatAttaque::Avertissement) ||
+            boss.annonceAnneauRage())
         {
 
-            const int nombrePoints = NOMBRE_BALLES_BOSS_1;
-            const float largeurTrou = LARGEUR_TROU_BOSS_1;
+            const bool enPhase2 = boss.getPhase() == PhaseBoss::Phase2;
+            const int nombrePoints =
+                enPhase2 ? NOMBRE_BALLES_BOSS_2 : NOMBRE_BALLES_BOSS_1;
+            const float largeurTrou =
+                enPhase2 ? LARGEUR_TROU_BOSS_2 : LARGEUR_TROU_BOSS_1;
 
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(rendu, 255, 255, 255, 120);
@@ -122,7 +126,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
                  x += ESPACEMENT_GRILLE)
             {
                 const SDL_FRect ligneVerticale{x - epaisseur / 2, AIRE_Y, epaisseur,
-                                           AIRE_HAUTEUR};
+                                               AIRE_HAUTEUR};
                 SDL_RenderFillRect(rendu, &ligneVerticale);
             }
 
@@ -130,7 +134,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
                  y += ESPACEMENT_GRILLE)
             {
                 const SDL_FRect ligneHorizontale{AIRE_X, y - epaisseur / 2, AIRE_LARGEUR,
-                                             epaisseur};
+                                                 epaisseur};
                 SDL_RenderFillRect(rendu, &ligneHorizontale);
             }
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
