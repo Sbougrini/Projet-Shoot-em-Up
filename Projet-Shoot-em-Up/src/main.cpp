@@ -78,6 +78,7 @@ int main(int, char **)
     SDL_SetTextureScaleMode(texJoueur, SDL_SCALEMODE_NEAREST);
     SDL_Texture *texProjectileJoueur = chargerImage(rendu, "note.png");
     SDL_SetTextureScaleMode(texProjectileJoueur, SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureAlphaMod(texProjectileJoueur, 150);
     SDL_Texture *texNotesEnnemis = chargerImage(rendu, "notes-ennemis.png");
     SDL_SetTextureScaleMode(texNotesEnnemis, SDL_SCALEMODE_NEAREST);
 

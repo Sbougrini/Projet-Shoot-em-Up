@@ -11,13 +11,12 @@ constexpr Uint64 IMAGES_PAR_SECONDE_NOTE = 12;
 constexpr float TAILLE_CASE_NOTE = 32.0f;
 constexpr float TAILLE_CASE_NOTE_ENNEMI = 16.0f;
 constexpr int IMAGES_PAR_GROUPE = 4;
-constexpr float ECHELLE_NOTE_ENNEMI = 1.5f;
+constexpr float ECHELLE_NOTE_ENNEMI = 2.5f;
 } // namespace
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur,
                    SDL_Texture *texProjectileJoueur, SDL_Texture *texNotesEnnemis)
 {
-
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
     SDL_SetRenderClipRect(rendu, &zone);
@@ -205,8 +204,8 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         const float tailleDessin = TAILLE_CASE_NOTE_ENNEMI * ECHELLE_NOTE_ENNEMI;
         const SDL_FRect destination{projectile.position.x - tailleDessin / 2,
                                     projectile.position.y - tailleDessin / 2,
-                                    tailleDessin * ECHELLE_NOTE_ENNEMI,
-                                    tailleDessin * ECHELLE_NOTE_ENNEMI};
+                                    tailleDessin,
+                                    tailleDessin};
 
         SDL_RenderTexture(rendu, texNotesEnnemis, &source, &destination);
     }
