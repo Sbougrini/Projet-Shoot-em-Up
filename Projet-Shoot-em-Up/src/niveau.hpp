@@ -16,6 +16,7 @@ struct Niveau
     float vitesse = VITESSE_DEFILEMENT_DEFAUT;
     FinNiveau fin = FinNiveau::Vagues;
     std::vector<Apparition> apparitions;
+    float distanceBoss = -1.0f;
 };
 
 // Lit un fichier du dossier "niveaux" (à côté de l'exécutable), ligne par ligne

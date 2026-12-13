@@ -1,10 +1,13 @@
 # Niveau 1 · La Rue
 TITRE La Rue
 VITESSE 120
-FIN vagues
+FIN boss
 
-# type     distance   vague
-ENNEMI droit      600      3
-ENNEMI droit      600      5
-ENNEMI oscillant  610      1
-ENNEMI viseur    1200      4
+# type      distance   entree
+ENNEMI droit       600      3
+ENNEMI droit       600      5
+ENNEMI oscillant   610      1
+ENNEMI viseur     1200      4
+
+# le boss apparaît à la distance 2000 (environ 7 s après le dernier ennemi)
+BOSS 2000

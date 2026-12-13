@@ -157,6 +157,22 @@ Niveau chargerNiveau(const std::string &nomFichier)
                                   numero};
             niveau.apparitions.push_back(apparition);
         }
+        // Test pour le boss dans le fichier niveau (format : BOSS distance)
+        else if (motCle == "BOSS")
+        {
+            if (niveau.distanceBoss >= 0.0f)
+            {
+                throw erreur(nomFichier, numero, "BOSS en double");
+            }
+            if (!(flux >> niveau.distanceBoss))
+            {
+                throw erreur(nomFichier, numero, "BOSS attend : distance");
+            }
+            if (niveau.distanceBoss < 0.0f)
+            {
+                throw erreur(nomFichier, numero, "distance du boss negative");
+            }
+        }
         else
         {
             throw erreur(nomFichier, numero, "mot cle inconnu : \"" + motCle + "\"");
@@ -173,6 +189,14 @@ Niveau chargerNiveau(const std::string &nomFichier)
     if (!finLue)
     {
         throw std::runtime_error(nomFichier + " : FIN manquante");
+    }
+    if (niveau.fin == FinNiveau::Boss && niveau.distanceBoss < 0.0f)
+    {
+        throw std::runtime_error(nomFichier + " : FIN boss sans ligne BOSS");
+    }
+    if (niveau.fin == FinNiveau::Vagues && niveau.distanceBoss >= 0.0f)
+    {
+        throw std::runtime_error(nomFichier + " : ligne BOSS avec FIN vagues");
     }
     return niveau;
 }
