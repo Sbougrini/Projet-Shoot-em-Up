@@ -9,10 +9,13 @@ namespace
 constexpr std::array<int, 11> CASES_VOL_NOTE{0, 1, 2, 3, 4, 13, 14, 15, 16, 17, 18};
 constexpr Uint64 IMAGES_PAR_SECONDE_NOTE = 12;
 constexpr float TAILLE_CASE_NOTE = 32.0f;
+constexpr float TAILLE_CASE_NOTE_ENNEMI = 16.0f;
+constexpr int IMAGES_PAR_GROUPE = 4;
+constexpr float ECHELLE_NOTE_ENNEMI = 1.5f;
 } // namespace
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur,
-                   SDL_Texture *texProjectileJoueur)
+                   SDL_Texture *texProjectileJoueur, SDL_Texture *texNotesEnnemis)
 {
 
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
@@ -182,9 +185,9 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         {
             continue;
         }
+        const Uint64 image = temps * IMAGES_PAR_SECONDE_NOTE / 1000 + i;
         if (projectile.camp == Camp::Joueur)
         {
-            const Uint64 image = temps * IMAGES_PAR_SECONDE_NOTE / 1000 + i;
             const int caseVol = CASES_VOL_NOTE[image % CASES_VOL_NOTE.size()];
             const SDL_FRect source{caseVol * TAILLE_CASE_NOTE, 0.0f, TAILLE_CASE_NOTE,
                                    TAILLE_CASE_NOTE};
@@ -194,11 +197,18 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
             SDL_RenderTexture(rendu, texProjectileJoueur, &source, &destination);
             continue;
         }
-        const SDL_FRect carre{projectile.position.x - projectile.rayon,
-                              projectile.position.y - projectile.rayon,
-                              2 * projectile.rayon, 2 * projectile.rayon};
-        SDL_SetRenderDrawColor(rendu, 120, 220, 255, 255);
-        SDL_RenderFillRect(rendu, &carre);
+        const Uint64 groupe = static_cast<Uint64>(projectile.couleur);
+        const Uint64 caseNote = groupe * IMAGES_PAR_GROUPE + image % IMAGES_PAR_GROUPE;
+        const SDL_FRect source{static_cast<float>(caseNote) * TAILLE_CASE_NOTE_ENNEMI,
+                               0.0f, TAILLE_CASE_NOTE_ENNEMI, TAILLE_CASE_NOTE_ENNEMI};
+
+        const float tailleDessin = TAILLE_CASE_NOTE_ENNEMI * ECHELLE_NOTE_ENNEMI;
+        const SDL_FRect destination{projectile.position.x - tailleDessin / 2,
+                                    projectile.position.y - tailleDessin / 2,
+                                    tailleDessin * ECHELLE_NOTE_ENNEMI,
+                                    tailleDessin * ECHELLE_NOTE_ENNEMI};
+
+        SDL_RenderTexture(rendu, texNotesEnnemis, &source, &destination);
     }
 
     // Le joueur

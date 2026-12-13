@@ -1,8 +1,8 @@
 #pragma once
+#include "boss.hpp"
+#include "ennemi.hpp"
 #include "joueur.hpp"
 #include "projectile.hpp"
-#include "ennemi.hpp"
-#include "boss.hpp"
 #include <vector>
 
 struct Entrees
@@ -49,15 +49,16 @@ private:
     std::vector<Projectile> projectiles;
     std::vector<Ennemi> ennemis;
     std::vector<int> indicesLibres;
-    int score = 0;    
+    int score = 0;
 
-    void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp);
+    void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
+                         CouleurNote couleur = CouleurNote::Turquoise);
     void tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
-                       float ecart, float vitesse);
-    void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
-                     float vitesse);
+                       float ecart, float vitesse, CouleurNote couleur);
+    void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles, float vitesse,
+                     CouleurNote couleur);
     void tirerAnneauTroue(Vecteur2 origine, int nombreBalles, float vitesse,
-                          float angleTrou, float largeurTrou);
+                          float angleTrou, float largeurTrou, CouleurNote couleur);
     void lancerMotif(const Ennemi &ennemi);
     void libererProjectile(int indice);
 };

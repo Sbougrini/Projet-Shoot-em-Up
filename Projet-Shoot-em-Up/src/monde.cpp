@@ -111,14 +111,14 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     if (boss.peutTirer())
     {
         tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1, VITESSE_BALLES_BOSS_1,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1);
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1, CouleurNote::Turquoise);
         boss.tirer();
     }
 
     if (boss.peutTirerAnneauRage())
     {
         tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2, VITESSE_BALLES_BOSS_2,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2);
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2, CouleurNote::Turquoise);
         boss.tirerAnneauRage();
     }
 
@@ -242,7 +242,6 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     {
         evenements.viePerdue = true;
     }
-
 }
 
 void Monde::faireApparaitre(TypeEnnemi type, int entree)
@@ -290,28 +289,27 @@ bool Monde::estGagne() const
 }
 
 void Monde::tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
-                          float ecart, float vitesse)
+                          float ecart, float vitesse, CouleurNote couleur)
 {
-    const float milieu = static_cast<float>(nombreBalles - 1) / 2.0f;
     for (int i = 0; i < nombreBalles; ++i)
     {
         const float angle =
             angleCentral +
             (static_cast<float>(i) - static_cast<float>(nombreBalles - 1) / 2.0f) * ecart;
         const Vecteur2 vitesseBalle{std::cos(angle) * vitesse, std::sin(angle) * vitesse};
-        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi);
+        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi, couleur);
     }
 }
 
 void Monde::tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles,
-                        float vitesse)
+                        float vitesse, CouleurNote couleur)
 {
     const float ecart = 2 * PI / nombreBalles;
-    tirerEventail(origine, angleDepart, nombreBalles, ecart, vitesse);
+    tirerEventail(origine, angleDepart, nombreBalles, ecart, vitesse, couleur);
 }
 
 void Monde::tirerAnneauTroue(Vecteur2 origine, int nombreBalles, float vitesse,
-                             float angleTrou, float largeurTrou)
+                             float angleTrou, float largeurTrou, CouleurNote couleur)
 {
     const float ecart = 2 * PI / nombreBalles;
     for (int i = 0; i < nombreBalles; ++i)
@@ -322,7 +320,7 @@ void Monde::tirerAnneauTroue(Vecteur2 origine, int nombreBalles, float vitesse,
             continue;
         }
         const Vecteur2 vitesseBalle{std::cos(angle) * vitesse, std::sin(angle) * vitesse};
-        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi);
+        creerProjectile(origine, vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi, couleur);
     }
 }
 
@@ -332,17 +330,17 @@ void Monde::lancerMotif(const Ennemi &ennemi)
     switch (ennemi.getType())
     {
     case TypeEnnemi::Droit:
-        tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT);
+        tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Turquoise);
         break;
     case TypeEnnemi::Oscillant:
-        tirerAnneau(positionEnnemi, 0, 12, VITESSE_TIR_ENNEMI_DEFAUT);
+        tirerAnneau(positionEnnemi, 0, 12, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Orange);
         break;
     case TypeEnnemi::Viseur: {
         const Vecteur2 positionJoueur = joueur.getPosition();
         const float dx = positionJoueur.x - positionEnnemi.x;
         const float dy = positionJoueur.y - positionEnnemi.y;
         const float angle = std::atan2(dy, dx);
-        tirerEventail(positionEnnemi, angle, 5, 12.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT);
+        tirerEventail(positionEnnemi, angle, 5, 12.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Bleu);
     }
     break;
     }
@@ -383,7 +381,8 @@ const EvenementsMonde &Monde::getEvenements() const
     return evenements;
 }
 
-void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp)
+void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
+                            CouleurNote couleur)
 {
     if (indicesLibres.empty())
     {
@@ -391,7 +390,7 @@ void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Ca
     }
     int indice = indicesLibres.back();
     indicesLibres.pop_back();
-    projectiles[indice] = {position, vitesse, rayon, camp, true};
+    projectiles[indice] = {position, vitesse, rayon, camp, true, couleur};
 }
 
 void Monde::libererProjectile(int indice)

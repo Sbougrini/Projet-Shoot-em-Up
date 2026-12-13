@@ -8,6 +8,14 @@ enum class Camp
     Ennemi
 };
 
+enum class CouleurNote
+{
+    Turquoise,
+    Orange,
+    Rose,
+    Bleu
+};
+
 struct Projectile
 {
     Vecteur2 position = {};
@@ -17,6 +25,7 @@ struct Projectile
     Camp camp = Camp::Joueur;
         
     bool actif = false;
+    CouleurNote couleur = CouleurNote::Turquoise;
 
     void avancer(float duree);
     bool estSorti() const;
