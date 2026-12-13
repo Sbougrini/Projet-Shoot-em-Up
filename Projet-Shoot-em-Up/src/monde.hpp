@@ -13,6 +13,14 @@ struct Entrees
     bool tirActif = false;
 };
 
+struct EvenementsMonde
+{
+    bool tirJoueur = false;
+    bool ennemiDetruit = false;
+    bool viePerdue = false;
+    bool ennemiTouche = false;
+};
+
 class Monde
 {
 public:
@@ -32,10 +40,12 @@ public:
     const std::vector<Projectile> &getProjectiles() const;
     int getScore() const;
     int nombreDeProjectilesActifs() const;
+    const EvenementsMonde &getEvenements() const;
 
 private:
     Boss boss;
     Joueur joueur;
+    EvenementsMonde evenements;
     std::vector<Projectile> projectiles;
     std::vector<Ennemi> ennemis;
     std::vector<int> indicesLibres;

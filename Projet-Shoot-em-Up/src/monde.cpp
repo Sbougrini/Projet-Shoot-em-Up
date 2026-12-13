@@ -74,6 +74,8 @@ Monde::Monde()
 
 void Monde::mettreAJour(float duree, const Entrees &entrees)
 {
+    evenements = {};
+    const int viesAvant = joueur.getVies();
     joueur.mettreAJour(duree, entrees.dx, entrees.dy, entrees.focus);
     if (entrees.tirActif && joueur.peutTirer())
     {
@@ -84,6 +86,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         creerProjectile({positionJoueur.x + ECART_TIRS_JOUEUR, positionJoueur.y},
                         vitesseTir, RAYON_TIR_JOUEUR, Camp::Joueur);
         joueur.tirer();
+        evenements.tirJoueur = true;
     }
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
     {
@@ -142,9 +145,11 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             }
 
             libererProjectile(i); // la balle disparaît au contact
+            evenements.ennemiTouche = true;
             if (ennemi.toucher()) // vrai seulement pour le coup qui le détruit
             {
                 score += ennemi.getPoints();
+                evenements.ennemiDetruit = true;
             }
 
             break; // un projectile touche au plus une cible (CDC)
@@ -161,9 +166,11 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             continue;
         }
         libererProjectile(i);
+        evenements.ennemiTouche = true;
         if (boss.toucher())
         {
             score += POINTS_BOSS;
+            evenements.ennemiDetruit = true;
         }
     }
 
@@ -230,6 +237,12 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             ennemi.tirer();
         }
     }
+
+    if (joueur.getVies() < viesAvant)
+    {
+        evenements.viePerdue = true;
+    }
+
 }
 
 void Monde::faireApparaitre(TypeEnnemi type, int entree)
@@ -363,6 +376,11 @@ int Monde::getScore() const
 int Monde::nombreDeProjectilesActifs() const
 {
     return TAILLE_POOL_PROJECTILES - indicesLibres.size();
+}
+
+const EvenementsMonde &Monde::getEvenements() const
+{
+    return evenements;
 }
 
 void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp)

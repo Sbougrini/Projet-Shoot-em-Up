@@ -6,6 +6,7 @@
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
+#include "audio.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -42,7 +43,7 @@ SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
 
 int main(int, char **)
 {
-    if (!SDL_Init(SDL_INIT_VIDEO))
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
     {
         SDL_Log("Initialisation : %s", SDL_GetError());
         return 1;
@@ -56,6 +57,13 @@ int main(int, char **)
         SDL_Log("Creation de la fenetre : %s", SDL_GetError());
         SDL_Quit();
         return 1;
+    }
+
+    Audio audio;
+
+    if (!audio.initialiser())
+    {
+        SDL_Log("Le jeu continue sans son");
     }
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
@@ -85,6 +93,7 @@ int main(int, char **)
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
+        audio.liberer();
         SDL_Quit();
         return 1;
     }
@@ -121,6 +130,7 @@ int main(int, char **)
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
+        audio.liberer();
         SDL_Quit();
         return 1;
     }
@@ -207,6 +217,25 @@ int main(int, char **)
                     bossApparu = true;
                 }
                 monde.mettreAJour(PAS_FIXE, entrees);
+
+                const EvenementsMonde &evenements = monde.getEvenements();
+                if (evenements.tirJoueur)
+                {
+                    audio.jouer(Son::Tir);
+                }
+                if (evenements.ennemiDetruit)
+                {
+                    audio.jouer(Son::Impact);
+                }
+                if (evenements.viePerdue)
+                {
+                    audio.jouer(Son::Degat);
+                }
+                if (evenements.ennemiTouche)
+                {
+                    audio.jouer(Son::Touche);
+                }
+
                 parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
                 champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
             }
@@ -280,6 +309,7 @@ int main(int, char **)
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
+    audio.liberer();
     SDL_Quit();
     return 0;
 }
