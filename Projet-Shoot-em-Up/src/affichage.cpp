@@ -4,7 +4,15 @@
 #include <array>
 #include <cmath>
 
-void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur)
+namespace
+{
+constexpr std::array<int, 11> CASES_VOL_NOTE{0, 1, 2, 3, 4, 13, 14, 15, 16, 17, 18};
+constexpr Uint64 IMAGES_PAR_SECONDE_NOTE = 12;
+constexpr float TAILLE_CASE_NOTE = 32.0f;
+} // namespace
+
+void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur,
+                   SDL_Texture *texProjectileJoueur)
 {
 
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
@@ -78,12 +86,12 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
             const float rayon = progression * RAYON_ONDE_MAX;
             const Uint8 alpha = static_cast<Uint8>(255 * (1 - progression));
 
-            std::array<SDL_FPoint, SEGMENTS_ONDE + 1> points;
+            std::array<SDL_FPoint, SEGMENTS_ONDE + 1> points = {};
             for (int i = 0; i <= SEGMENTS_ONDE; ++i)
             {
                 const float angle = static_cast<float>(i) * (2 * PI) / SEGMENTS_ONDE;
                 points[i].x = positionBoss.x + std::cos(angle) * rayon;
-                points[i].y = positionBoss.y + std::sin(angle) * rayon;                
+                points[i].y = positionBoss.y + std::sin(angle) * rayon;
             }
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(rendu, 57, 197, 187, alpha);
@@ -162,28 +170,34 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         }
     }
 
-    // Les projectiles actifs : petits carrés jaunes centrés sur leur position
+    // Les projectiles : joueur (sprites notes), ennemis (carré cyan)
 
-    for (const Projectile &projectile : monde.getProjectiles())
+    const std::vector<Projectile> &projectiles = monde.getProjectiles();
+    const Uint64 temps = SDL_GetTicks();
+
+    for (size_t i = 0; i < projectiles.size(); ++i)
     {
+        const Projectile &projectile = projectiles[i];
         if (!projectile.actif)
         {
+            continue;
+        }
+        if (projectile.camp == Camp::Joueur)
+        {
+            const Uint64 image = temps * IMAGES_PAR_SECONDE_NOTE / 1000 + i;
+            const int caseVol = CASES_VOL_NOTE[image % CASES_VOL_NOTE.size()];
+            const SDL_FRect source{caseVol * TAILLE_CASE_NOTE, 0.0f, TAILLE_CASE_NOTE,
+                                   TAILLE_CASE_NOTE};
+            const SDL_FRect destination{projectile.position.x - TAILLE_CASE_NOTE / 2,
+                                        projectile.position.y - TAILLE_CASE_NOTE / 2,
+                                        TAILLE_CASE_NOTE, TAILLE_CASE_NOTE};
+            SDL_RenderTexture(rendu, texProjectileJoueur, &source, &destination);
             continue;
         }
         const SDL_FRect carre{projectile.position.x - projectile.rayon,
                               projectile.position.y - projectile.rayon,
                               2 * projectile.rayon, 2 * projectile.rayon};
-
-        // Le joueur reconnaît immédiatement ses tirs et ceux des ennemis (exigé par le
-        // CDC)
-        if (projectile.camp == Camp::Joueur)
-        {
-            SDL_SetRenderDrawColor(rendu, 255, 230, 90, 255); // jaune
-        }
-        else
-        {
-            SDL_SetRenderDrawColor(rendu, 255, 70, 200, 255); // rose vif
-        }
+        SDL_SetRenderDrawColor(rendu, 120, 220, 255, 255);
         SDL_RenderFillRect(rendu, &carre);
     }
 

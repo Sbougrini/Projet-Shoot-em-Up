@@ -46,7 +46,7 @@ constexpr float DUREE_INVULNERABILITE = 2.0f;
 // TIRS
 
 constexpr float CADENCE_TIR_JOUEUR = 12.0f;
-constexpr float VITESSE_TIR_JOUEUR = 1000.0f;
+constexpr float VITESSE_TIR_JOUEUR = 700.0f;
 constexpr float RAYON_TIR_JOUEUR = 4.0f;
 constexpr float ECART_TIRS_JOUEUR = 8.0f;
 constexpr float VITESSE_TIR_ENNEMI_DEFAUT = 180.0f;
