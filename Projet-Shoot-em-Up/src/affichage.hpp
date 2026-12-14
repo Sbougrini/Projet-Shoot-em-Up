@@ -8,6 +8,8 @@ struct TexturesMonde
     SDL_Texture *notesJoueur = nullptr;
     SDL_Texture *notesEnnemis = nullptr;
     SDL_Texture *laser = nullptr;
+    SDL_Texture *boss1Phase1 = nullptr;
+    SDL_Texture *boss1Phase2 = nullptr;
 };
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde &textures);

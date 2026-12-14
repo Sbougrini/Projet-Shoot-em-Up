@@ -83,11 +83,16 @@ int main(int, char **)
     SDL_SetTextureScaleMode(texNotesEnnemis, SDL_SCALEMODE_NEAREST);
     SDL_Texture *texLaserGrille = chargerImage(rendu, "laser.png");
     SDL_SetTextureBlendMode(texLaserGrille, SDL_BLENDMODE_ADD);
+    SDL_Texture *texBoss1Phase1 = chargerImage(rendu, "boss 1 phase 1.png");
+    SDL_Texture *texBoss1Phase2 = chargerImage(rendu, "boss 1 phase 2.png");
+    SDL_SetTextureScaleMode(texBoss1Phase1, SDL_SCALEMODE_NEAREST);
+    SDL_SetTextureScaleMode(texBoss1Phase2, SDL_SCALEMODE_NEAREST);
 
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
         texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
         texJoueur == nullptr || texProjectileJoueur == nullptr ||
-        texNotesEnnemis == nullptr || texLaserGrille == nullptr)
+        texNotesEnnemis == nullptr || texLaserGrille == nullptr ||
+        texBoss1Phase1 == nullptr || texBoss1Phase2 == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -99,6 +104,8 @@ int main(int, char **)
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyTexture(texNotesEnnemis);
         SDL_DestroyTexture(texLaserGrille);
+        SDL_DestroyTexture(texBoss1Phase1);
+        SDL_DestroyTexture(texBoss1Phase2);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -107,7 +114,7 @@ int main(int, char **)
     }
 
     const TexturesMonde textures{texJoueur, texProjectileJoueur, texNotesEnnemis,
-                                 texLaserGrille};
+                                 texLaserGrille, texBoss1Phase1, texBoss1Phase2};
 
     // Le décor : du plus loin (lent) au plus proche (rapide)
     constexpr float FACTEUR_FOND = 0.25f;
@@ -141,6 +148,8 @@ int main(int, char **)
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyTexture(texNotesEnnemis);
         SDL_DestroyTexture(texLaserGrille);
+        SDL_DestroyTexture(texBoss1Phase1);
+        SDL_DestroyTexture(texBoss1Phase2);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -327,6 +336,8 @@ int main(int, char **)
     SDL_DestroyTexture(texProjectileJoueur);
     SDL_DestroyTexture(texNotesEnnemis);
     SDL_DestroyTexture(texLaserGrille);
+    SDL_DestroyTexture(texBoss1Phase1);
+    SDL_DestroyTexture(texBoss1Phase2);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

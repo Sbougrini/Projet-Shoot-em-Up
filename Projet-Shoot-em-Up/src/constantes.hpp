@@ -89,3 +89,5 @@ constexpr float ZONE_RAGE_X_MIN = AIRE_X + 60.0f;
 constexpr float ZONE_RAGE_X_MAX = AIRE_X + AIRE_LARGEUR - 60.0f;
 constexpr float ZONE_RAGE_Y_MIN = AIRE_Y + 80.0f;
 constexpr float ZONE_RAGE_Y_MAX = AIRE_Y + 260.0f;
+
+constexpr float TAILLE_TETE_BOSS = 96.0f;

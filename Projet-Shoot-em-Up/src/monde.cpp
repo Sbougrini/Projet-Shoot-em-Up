@@ -455,7 +455,7 @@ void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Ca
 
     const Vecteur2 vitesseDeDepart = (delai > 0.0f) ? Vecteur2{0.0f, 0.0f} : vitesse;
 
-    projectiles[indice] = {position, vitesse, rayon, camp, true, couleur};
+    projectiles[indice] = {position, vitesseDeDepart, rayon, camp, true, couleur, delai, vitesse};
 }
 
 void Monde::libererProjectile(int indice)
