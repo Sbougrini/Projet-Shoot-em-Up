@@ -18,10 +18,16 @@ enum class EtatAttaque
     Repos
 };
 
+enum class TypeBoss
+{
+    Boss1,
+    Boss2
+};
+
 class Boss
 {
 public:
-    void activer();
+    void activer(TypeBoss typeBoss);
     void mettreAJour(float duree);
     bool toucher();
     bool peutTirer() const;
@@ -39,6 +45,7 @@ public:
     int getPvMax() const;
     PhaseBoss getPhase() const;
     EtatAttaque getEtatAttaque() const;
+    TypeBoss getType() const;
     float getAngleTrou() const;
     float getMinuteur() const;
     bool estEnRage() const;
@@ -53,6 +60,7 @@ private:
     int pvMax = 0;
     PhaseBoss phase = PhaseBoss::Entree;
     EtatAttaque etatAttaque = EtatAttaque::Avertissement;
+    TypeBoss typeBoss = TypeBoss::Boss1;
     float minuteur = 0.0f;
     float angleTrou = 0.0f;
     bool actif = false;

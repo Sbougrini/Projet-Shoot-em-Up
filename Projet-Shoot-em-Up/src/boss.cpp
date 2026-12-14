@@ -25,8 +25,9 @@ Vecteur2 nouvelleDestinationRage()
 
 } // namespace
 
-void Boss::activer()
+void Boss::activer(TypeBoss typeBoss)
 {
+    typeBoss = TypeBoss::Boss1;
     position = {AIRE_X + AIRE_LARGEUR / 2, AIRE_Y - RAYON_BOSS};
     cible = {AIRE_X + AIRE_LARGEUR / 2, AIRE_Y + 140};
     pv = PV_BOSS;
@@ -212,6 +213,11 @@ PhaseBoss Boss::getPhase() const
 EtatAttaque Boss::getEtatAttaque() const
 {
     return etatAttaque;
+}
+
+TypeBoss Boss::getType() const
+{
+    return typeBoss;
 }
 
 float Boss::getAngleTrou() const

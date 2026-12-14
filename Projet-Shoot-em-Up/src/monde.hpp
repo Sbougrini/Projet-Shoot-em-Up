@@ -27,7 +27,7 @@ public:
     Monde();
     void mettreAJour(float duree, const Entrees &entrees);
     void faireApparaitre(TypeEnnemi type, int entree);
-    void faireApparaitreBoss();
+    void faireApparaitreBoss(TypeBoss typeBoss);
     void viderProjectiles();
     void preparerNiveauSuivant();
     bool plusAucunEnnemi() const;

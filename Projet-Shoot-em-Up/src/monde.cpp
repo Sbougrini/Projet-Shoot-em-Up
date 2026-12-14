@@ -265,9 +265,9 @@ void Monde::faireApparaitre(TypeEnnemi type, int entree)
     ennemis.push_back(Ennemi(type, depart, POINTS_ENTREE[entree].direction));
 }
 
-void Monde::faireApparaitreBoss()
+void Monde::faireApparaitreBoss(TypeBoss typeBoss)
 {
-    boss.activer();
+    boss.activer(typeBoss);
 }
 
 void Monde::viderProjectiles()

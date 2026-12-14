@@ -198,7 +198,13 @@ int main(int, char **)
             if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
                 evenement.key.scancode == SDL_SCANCODE_B)
             {
-                monde.faireApparaitreBoss();
+                monde.faireApparaitreBoss(TypeBoss::Boss1);
+            }
+            // TEST TEMPORAIRE : V = faire apparaître le 2e boss
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
+                evenement.key.scancode == SDL_SCANCODE_V)
+            {
+                monde.faireApparaitreBoss(TypeBoss::Boss2);
             }
         }
         if (!enCours)
@@ -226,7 +232,7 @@ int main(int, char **)
                 if (!bossApparu && niveau.distanceBoss >= 0.0f &&
                     declencheur.getDistance() >= niveau.distanceBoss)
                 {
-                    monde.faireApparaitreBoss();
+                    monde.faireApparaitreBoss(TypeBoss::Boss1);
                     bossApparu = true;
                 }
                 monde.mettreAJour(PAS_FIXE, entrees);
