@@ -72,23 +72,19 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
         }
         SDL_RenderFillRect(rendu, &carre);
     }
-
-    // PROVISOIRE : le boss en carré coloré selon sa phase (remplacé plus tard par un
-    // sprite)
+    
     const Boss &boss = monde.getBoss();
     if (boss.estActif())
     {
         const PhaseBoss phaseBoss = boss.getPhase();
         const Vecteur2 positionBoss = boss.getPosition();
         const float rayonBoss = boss.getRayon();
-
-        // Pendant la transition : vrai 0,1 s sur 0,2 s (sert à alterner les visages
-        // du boss 1, ou à faire clignoter le carré du boss 2)
+        
         const bool premiereMoitie = std::fmod(boss.getMinuteur(), 0.2f) < 0.1f;
 
         if (boss.getType() == TypeBoss::Boss1)
         {
-            // --- Boss 1 : la tête change avec la phase ---
+            //Boss 1 : la tête change avec la phase
             SDL_Texture *tete = textures.boss1Phase1;
             if (phaseBoss == PhaseBoss::Phase2 ||
                 (phaseBoss == PhaseBoss::Transition && !premiereMoitie))
@@ -112,28 +108,29 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
         }
         else
         {
-            // --- Boss 2 (PROVISOIRE) : carré coloré, en attendant ses têtes ---
-            const bool visible = phaseBoss != PhaseBoss::Transition || premiereMoitie;
-            if (visible)
+            //Boss 2 : une expression par moment du combat            
+            SDL_Texture *tete = textures.boss2Phase1;
+            if (phaseBoss == PhaseBoss::Transition)
             {
-                switch (phaseBoss)
-                {
-                case PhaseBoss::Entree:
-                    SDL_SetRenderDrawColor(rendu, 140, 140, 140,
-                                           255); // gris : invulnérable
-                    break;
-                case PhaseBoss::Phase2:
-                    SDL_SetRenderDrawColor(rendu, 230, 40, 90, 255); // rouge : phase 2
-                    break;
-                default:
-                    SDL_SetRenderDrawColor(rendu, 180, 80, 220, 255); // violet
-                    break;
-                }
-                const SDL_FRect carreBoss{positionBoss.x - rayonBoss,
-                                          positionBoss.y - rayonBoss, 2 * rayonBoss,
-                                          2 * rayonBoss};
-                SDL_RenderFillRect(rendu, &carreBoss);
+                tete = textures.boss2Transition;
             }
+            else if (phaseBoss == PhaseBoss::Phase2)
+            {
+                tete = textures.boss2Phase2;
+            }
+
+            // Pendant l'entrée, le boss est invulnérable : tête grisée
+            if (phaseBoss == PhaseBoss::Entree)
+            {
+                SDL_SetTextureColorMod(tete, 140, 140, 140);
+            }
+
+            const SDL_FRect destinationTete{positionBoss.x - TAILLE_TETE_BOSS / 2,
+                                            positionBoss.y - TAILLE_TETE_BOSS / 2,
+                                            TAILLE_TETE_BOSS, TAILLE_TETE_BOSS};
+            SDL_RenderTexture(rendu, tete, nullptr, &destinationTete);
+
+            SDL_SetTextureColorMod(tete, 255, 255, 255); // on remet la couleur normale
         }
 
         if (boss.getPhase() == PhaseBoss::Transition)
