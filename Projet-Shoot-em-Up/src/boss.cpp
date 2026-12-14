@@ -1,7 +1,7 @@
 #include "boss.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
-#include <algorithm>
 
 namespace
 {
@@ -25,9 +25,9 @@ Vecteur2 nouvelleDestinationRage()
 
 } // namespace
 
-void Boss::activer(TypeBoss typeBoss)
+void Boss::activer(TypeBoss type)
 {
-    typeBoss = TypeBoss::Boss1;
+    typeBoss = type;
     position = {AIRE_X + AIRE_LARGEUR / 2, AIRE_Y - RAYON_BOSS};
     cible = {AIRE_X + AIRE_LARGEUR / 2, AIRE_Y + 140};
     pv = PV_BOSS;
@@ -36,6 +36,7 @@ void Boss::activer(TypeBoss typeBoss)
     etatAttaque = EtatAttaque::Avertissement;
     minuteur = 0.0f;
     actif = true;
+    attaqueEnCours = AttaqueBoss2::Champ;
 }
 
 void Boss::mettreAJour(float duree)
@@ -45,6 +46,8 @@ void Boss::mettreAJour(float duree)
         return;
     }
     minuteur += duree;
+    minuteurChamp = std::max(0.0f, minuteurChamp - duree);
+    minuteurGrappe = std::max(0.0f, minuteurGrappe - duree);
     switch (phase)
     {
     case PhaseBoss::Entree:
@@ -93,10 +96,25 @@ void Boss::mettreAJour(float duree)
                 anneauRageTire = false;
                 minuteur = 0.0f;
             }
+            if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
+                ((attaqueEnCours == AttaqueBoss2::Champ && minuteur >= DUREE_CHAMP) ||
+                 (attaqueEnCours == AttaqueBoss2::Note &&
+                  minuteur >= DUREE_DESSIN_NOTE) ||
+                 (attaqueEnCours == AttaqueBoss2::Grappes &&
+                  grappesTirees >= NOMBRE_GRAPPES)))
+            {
+                etatAttaque = EtatAttaque::Repos;
+                minuteur = 0.0f;
+            }
             break;
         case EtatAttaque::Repos:
             if (minuteur >= (estEnRage() ? DUREE_REPOS_RAGE : DUREE_REPOS))
             {
+                if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1)
+                {
+                    attaqueEnCours = static_cast<AttaqueBoss2>(
+                        (static_cast<int>(attaqueEnCours) + 1) % 3);
+                }
                 commencerAttaque();
             }
             break;
@@ -142,11 +160,15 @@ bool Boss::toucher()
 
 bool Boss::peutTirer() const
 {
-    if (actif && etatAttaque == EtatAttaque::Salve && phase == PhaseBoss::Phase1)
+    if (!actif || etatAttaque != EtatAttaque::Salve || phase != PhaseBoss::Phase1)
     {
-        return true;
+        return false;
     }
-    return false;
+    if (typeBoss == TypeBoss::Boss2)
+    {
+        return false;
+    }
+    return true;
 }
 
 void Boss::tirer()
@@ -168,6 +190,39 @@ bool Boss::peutTirerAnneauRage() const
 void Boss::tirerAnneauRage()
 {
     anneauRageTire = true;
+}
+
+bool Boss::peutTirerChamp() const
+{
+    if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
+        etatAttaque == EtatAttaque::Salve && attaqueEnCours == AttaqueBoss2::Champ &&
+        minuteurChamp <= 0)
+    {
+        return true;
+    }
+    return false;
+}
+
+void Boss::tirerChamp()
+{
+    minuteurChamp = INTERVALLE_CHAMP;
+}
+
+bool Boss::peutTirerGrappe() const
+{
+    if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
+        etatAttaque == EtatAttaque::Salve && attaqueEnCours == AttaqueBoss2::Grappes &&
+        minuteurGrappe <= 0 && grappesTirees < NOMBRE_GRAPPES)
+    {
+        return true;
+    }
+    return false;
+}
+
+void Boss::tirerGrappe()
+{
+    minuteurGrappe = INTERVALLE_GRAPPES;
+    ++grappesTirees;
 }
 
 bool Boss::estActif() const
@@ -251,4 +306,6 @@ void Boss::commencerAttaque()
     minuteur = 0.0f;
     angleTrou = nouvelAngleTrou();
     decalageGrille = {auHasard(0, ESPACEMENT_GRILLE), auHasard(0, ESPACEMENT_GRILLE)};
+    grappesTirees = 0;
+    minuteurGrappe = 0.0f;
 }

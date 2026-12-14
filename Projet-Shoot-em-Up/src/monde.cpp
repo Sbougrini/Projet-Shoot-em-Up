@@ -48,6 +48,12 @@ bool toucheGrille(Vecteur2 position, float rayon, Vecteur2 decalage)
     return false;
 }
 
+float auHasard(float min, float max)
+{
+    const float t = static_cast<float>(std::rand()) / RAND_MAX;
+    return min + (max - min) * t;
+}
+
 struct PointEntree
 {
     Vecteur2 position;
@@ -122,9 +128,17 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
 
     if (boss.peutTirer())
     {
-        tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1, VITESSE_BALLES_BOSS_1,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1,
-                         CouleurNote::Turquoise);
+        if (boss.getType() == TypeBoss::Boss1)
+        {
+            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1,
+                             VITESSE_BALLES_BOSS_1, boss.getAngleTrou(),
+                             LARGEUR_TROU_BOSS_1, CouleurNote::Turquoise);
+        }
+        else
+        {
+            tirerEventail(boss.getPosition(), boss.getAngleTrou(), NOMBRE_BALLES_GRAPPE,
+                          ECART_GRAPPE, VITESSE_GRAPPE, CouleurNote::Orange);
+        }
         boss.tirer();
     }
 
@@ -134,6 +148,37 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
                          boss.getAngleTrou(), LARGEUR_TROU_BOSS_2,
                          CouleurNote::Turquoise);
         boss.tirerAnneauRage();
+    }
+
+    if (boss.peutTirerChamp())
+    {
+        const float angle = auHasard(30.0f * DEGRE, 150.0f * DEGRE);
+        const float vitesse = auHasard(120.0f, 220.0f);
+        const Vecteur2 vitesseBalle{std::cos(angle) * vitesse, std::sin(angle) * vitesse};
+        creerProjectile(boss.getPosition(), vitesseBalle, RAYON_TIR_ENNEMI, Camp::Ennemi,
+                        CouleurNote::Bleu);
+        boss.tirerChamp();
+    }
+
+    if (boss.peutTirerGrappe())
+    {
+        const Vecteur2 origine = boss.getPosition();
+        const float direction = auHasard(45.0f * DEGRE, 135.0f * DEGRE);
+        for (int i = 0; i < NOMBRE_BALLES_GRAPPE; ++i)
+        {
+            const float milieu = static_cast<float>(NOMBRE_BALLES_GRAPPE - 1) / 2.0f;
+            const float angle =
+                direction + (static_cast<float>(i) - milieu) * ECART_GRAPPE;
+            const Vecteur2 position{
+                origine.x + std::cos(angle) * DISTANCE_APPARITION_GRAPPE,
+                origine.y + std::sin(angle) * DISTANCE_APPARITION_GRAPPE};
+            const Vecteur2 vitesse{std::cos(angle) * VITESSE_GRAPPE,
+                                   std::sin(angle) * VITESSE_GRAPPE};
+
+            creerProjectile(position, vitesse, RAYON_TIR_ENNEMI, Camp::Ennemi,
+                            CouleurNote::Bleu, DELAI_GRAPPE);
+        }
+        boss.tirerGrappe();
     }
 
     if (boss.getPhase() == PhaseBoss::Transition)
@@ -399,7 +444,7 @@ const EvenementsMonde &Monde::getEvenements() const
 }
 
 void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
-                            CouleurNote couleur)
+                            CouleurNote couleur, float delai)
 {
     if (indicesLibres.empty())
     {
@@ -407,6 +452,9 @@ void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Ca
     }
     int indice = indicesLibres.back();
     indicesLibres.pop_back();
+
+    const Vecteur2 vitesseDeDepart = (delai > 0.0f) ? Vecteur2{0.0f, 0.0f} : vitesse;
+
     projectiles[indice] = {position, vitesse, rayon, camp, true, couleur};
 }
 

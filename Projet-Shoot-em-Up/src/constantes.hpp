@@ -68,6 +68,11 @@ constexpr float RAYON_AVERTISSEMENT = 60.0f;
 constexpr float RAYON_ONDE_MAX = 700.0f;
 constexpr int SEGMENTS_ONDE = 64;
 constexpr float MARGE_GRILLE = 20.0f;
+constexpr int NOMBRE_BALLES_GRAPPE = 14;
+constexpr float ECART_GRAPPE = 2.5f * DEGRE;
+constexpr float VITESSE_GRAPPE = 200.0f;
+constexpr float DISTANCE_APPARITION_GRAPPE = 60.0f;
+constexpr float DELAI_GRAPPE = 0.6f;
 // Phase 1
 constexpr int NOMBRE_BALLES_BOSS_1 = 36;
 constexpr float VITESSE_BALLES_BOSS_1 = 160.0f;

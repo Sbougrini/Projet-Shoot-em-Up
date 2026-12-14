@@ -52,7 +52,8 @@ private:
     int score = 0;
 
     void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
-                         CouleurNote couleur = CouleurNote::Turquoise);
+                         CouleurNote couleur = CouleurNote::Turquoise,
+                         float delai = 0.0f);
     void tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
                        float ecart, float vitesse, CouleurNote couleur);
     void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles, float vitesse,

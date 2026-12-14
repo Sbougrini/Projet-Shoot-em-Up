@@ -26,6 +26,8 @@ struct Projectile
         
     bool actif = false;
     CouleurNote couleur = CouleurNote::Turquoise;
+    float delaiLancement = 0.0f;
+    Vecteur2 vitesseDifferee = {};
 
     void avancer(float duree);
     bool estSorti() const;

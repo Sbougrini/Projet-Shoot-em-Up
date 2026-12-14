@@ -2,6 +2,15 @@
 
 void Projectile::avancer(float duree)
 {
+    if (delaiLancement > 0)
+    {
+        delaiLancement -= duree;
+        if (delaiLancement <= 0)
+        {
+            vitesse = vitesseDifferee;            
+        }
+        return;
+    }    
     position.x += vitesse.x * duree;
     position.y += vitesse.y * duree;
 }
