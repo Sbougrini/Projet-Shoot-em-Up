@@ -12,10 +12,33 @@ constexpr float TAILLE_CASE_NOTE = 32.0f;
 constexpr float TAILLE_CASE_NOTE_ENNEMI = 16.0f;
 constexpr int IMAGES_PAR_GROUPE = 4;
 constexpr float ECHELLE_NOTE_ENNEMI = 2.5f;
+constexpr float LARGEUR_CASE_LASER = 318.0f;
+constexpr Uint64 NOMBRE_CASES_LASER = 12;
+constexpr float X_TRANCHE_LASER = 250.f;
+constexpr float Y_TRANCHE_LASER = 35.0f;
+constexpr float HAUTEUR_TRANCHE_LASER = 75.0f;
+constexpr float LARGEUR_LASER = 12.0f;
+constexpr float LARGEUR_BOUCHE_LASER = 160.0f;
+constexpr float HAUTEUR_CASE_LASER = 145.0f;
+
+void dessinerPortail(SDL_Renderer *rendu, SDL_Texture *texLaser, Uint64 caseLaser,
+                     Vecteur2 centre, double angle)
+{
+    const float echelle = LARGEUR_LASER / HAUTEUR_TRANCHE_LASER;
+    const float largeur = LARGEUR_BOUCHE_LASER * echelle;
+    const float hauteur = HAUTEUR_CASE_LASER * echelle;
+
+    const SDL_FRect source{static_cast<float>(caseLaser) * LARGEUR_CASE_LASER, 0.0f,
+                           LARGEUR_BOUCHE_LASER, HAUTEUR_CASE_LASER};
+    const SDL_FRect destination{centre.x - largeur / 2, centre.y - hauteur / 2, largeur,
+                                hauteur};
+    SDL_RenderTextureRotated(rendu, texLaser, &source, &destination, angle, nullptr,
+                             SDL_FLIP_NONE);
+}
+
 } // namespace
 
-void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoueur,
-                   SDL_Texture *texProjectileJoueur, SDL_Texture *texNotesEnnemis)
+void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde &textures)
 {
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
@@ -138,37 +161,92 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
              boss.getEtatAttaque() == EtatAttaque::Salve))
         {
             const bool grilleActive = boss.getEtatAttaque() == EtatAttaque::Salve;
-            const float epaisseur = grilleActive ? EPAISSEUR_GRILLE : 1.0f;
-            const Uint8 alpha = grilleActive ? 255 : 90;
+            const Vecteur2 decalage = boss.getDecalageGrille();
 
-            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
             if (grilleActive)
             {
-                SDL_SetRenderDrawColor(rendu, 230, 30, 60, alpha); // rouge vif : danger
+                const Uint64 caseLaser = (SDL_GetTicks() / 50) % NOMBRE_CASES_LASER;
+
+                const SDL_FRect tranche{
+                    static_cast<float>(caseLaser) * LARGEUR_CASE_LASER + X_TRANCHE_LASER,
+                    Y_TRANCHE_LASER, 1.0f, HAUTEUR_TRANCHE_LASER};
+
+                const float demiPortail =
+                    LARGEUR_BOUCHE_LASER * (LARGEUR_LASER / HAUTEUR_TRANCHE_LASER) / 2;
+                const float longueurHorizontale = AIRE_LARGEUR - 2 * demiPortail;
+                const float longueurVerticale = AIRE_HAUTEUR - 2 * demiPortail;
+
+                for (float x = AIRE_X + decalage.x; x < AIRE_X + AIRE_LARGEUR;
+                     x += ESPACEMENT_GRILLE)
+                {
+                    if (x < AIRE_X + MARGE_GRILLE ||
+                        x > AIRE_X + AIRE_LARGEUR - MARGE_GRILLE)
+                    {
+                        continue;
+                    }
+                    const SDL_FRect laserVertical{x - longueurVerticale / 2,
+                                                  AIRE_Y + AIRE_HAUTEUR / 2 -
+                                                      LARGEUR_LASER / 2,
+                                                  longueurVerticale, LARGEUR_LASER};
+                    SDL_RenderTextureRotated(rendu, textures.laser, &tranche,
+                                             &laserVertical, 90.0, nullptr,
+                                             SDL_FLIP_NONE);
+
+                    dessinerPortail(rendu, textures.laser, caseLaser,
+                                    {x, AIRE_Y + demiPortail}, 90.0);
+                    dessinerPortail(rendu, textures.laser, caseLaser,
+                                    {x, AIRE_Y + AIRE_HAUTEUR - demiPortail}, 270.0);
+                }
+
+                for (float y = AIRE_Y + decalage.y; y < AIRE_Y + AIRE_HAUTEUR;
+                     y += ESPACEMENT_GRILLE)
+                {
+                    if (y < AIRE_Y + MARGE_GRILLE ||
+                        y > AIRE_Y + AIRE_HAUTEUR - MARGE_GRILLE)
+                    {
+                        continue;
+                    }
+                    const SDL_FRect laserHorizontal{AIRE_X + demiPortail,
+                                                    y - LARGEUR_LASER / 2,
+                                                    longueurHorizontale, LARGEUR_LASER};
+                    SDL_RenderTexture(rendu, textures.laser, &tranche, &laserHorizontal);
+                    dessinerPortail(rendu, textures.laser, caseLaser,
+                                    {AIRE_X + demiPortail, y}, 0.0);
+                    dessinerPortail(rendu, textures.laser, caseLaser,
+                                    {AIRE_X + AIRE_LARGEUR - demiPortail, y}, 180.0);
+                }
             }
             else
             {
-                SDL_SetRenderDrawColor(rendu, 255, 80, 80, alpha); // rouge pâle : annonce
-            }
+                SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
+                SDL_SetRenderDrawColor(rendu, 255, 80, 80, 90);
 
-            const Vecteur2 decalage = boss.getDecalageGrille();
+                for (float x = AIRE_X + decalage.x; x < AIRE_X + AIRE_LARGEUR;
+                     x += ESPACEMENT_GRILLE)
+                {
+                    if (x < AIRE_X + MARGE_GRILLE ||
+                        x > AIRE_X + AIRE_LARGEUR - MARGE_GRILLE)
+                    {
+                        continue;
+                    }
+                    const SDL_FRect ligneVerticale{x - 0.5f, AIRE_Y, 1.0f, AIRE_HAUTEUR};
+                    SDL_RenderFillRect(rendu, &ligneVerticale);
+                }
+                for (float y = AIRE_Y + decalage.y; y < AIRE_Y + AIRE_HAUTEUR;
+                     y += ESPACEMENT_GRILLE)
+                {
+                    if (y < AIRE_Y + MARGE_GRILLE ||
+                        y > AIRE_Y + AIRE_HAUTEUR - MARGE_GRILLE)
+                    {
+                        continue;
+                    }
+                    const SDL_FRect ligneHorizontale{AIRE_X, y - 0.5f, AIRE_LARGEUR,
+                                                     1.0f};
+                    SDL_RenderFillRect(rendu, &ligneHorizontale);
+                }
 
-            for (float x = AIRE_X + decalage.x; x < AIRE_X + AIRE_LARGEUR;
-                 x += ESPACEMENT_GRILLE)
-            {
-                const SDL_FRect ligneVerticale{x - epaisseur / 2, AIRE_Y, epaisseur,
-                                               AIRE_HAUTEUR};
-                SDL_RenderFillRect(rendu, &ligneVerticale);
+                SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
             }
-
-            for (float y = AIRE_Y + decalage.y; y < AIRE_Y + AIRE_HAUTEUR;
-                 y += ESPACEMENT_GRILLE)
-            {
-                const SDL_FRect ligneHorizontale{AIRE_X, y - epaisseur / 2, AIRE_LARGEUR,
-                                                 epaisseur};
-                SDL_RenderFillRect(rendu, &ligneHorizontale);
-            }
-            SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
         }
     }
 
@@ -193,7 +271,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
             const SDL_FRect destination{projectile.position.x - TAILLE_CASE_NOTE / 2,
                                         projectile.position.y - TAILLE_CASE_NOTE / 2,
                                         TAILLE_CASE_NOTE, TAILLE_CASE_NOTE};
-            SDL_RenderTexture(rendu, texProjectileJoueur, &source, &destination);
+            SDL_RenderTexture(rendu, textures.notesJoueur, &source, &destination);
             continue;
         }
         const Uint64 groupe = static_cast<Uint64>(projectile.couleur);
@@ -204,10 +282,9 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         const float tailleDessin = TAILLE_CASE_NOTE_ENNEMI * ECHELLE_NOTE_ENNEMI;
         const SDL_FRect destination{projectile.position.x - tailleDessin / 2,
                                     projectile.position.y - tailleDessin / 2,
-                                    tailleDessin,
-                                    tailleDessin};
+                                    tailleDessin, tailleDessin};
 
-        SDL_RenderTexture(rendu, texNotesEnnemis, &source, &destination);
+        SDL_RenderTexture(rendu, textures.notesEnnemis, &source, &destination);
     }
 
     // Le joueur
@@ -226,7 +303,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, SDL_Texture *texJoue
         (positionJoueur.y - (HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR) / 2) + 8.0f,
         LARGEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR,
         HAUTEUR_CASE_JOUEUR * ECHELLE_SPRITE_JOUEUR};
-    SDL_RenderTextureRotated(rendu, texJoueur, &source, &destination, 0.0f, nullptr,
+    SDL_RenderTextureRotated(rendu, textures.joueur, &source, &destination, 0.0f, nullptr,
                              retournement);
 
     // La hitbox, seulement en focus : petit carré blanc par-dessus le corps

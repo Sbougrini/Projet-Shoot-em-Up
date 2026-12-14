@@ -1,12 +1,12 @@
 #include "affichage.hpp"
 #include "apparition.hpp"
+#include "audio.hpp"
 #include "champEtoiles.hpp"
 #include "constantes.hpp"
 #include "interface.hpp"
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
-#include "audio.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -81,10 +81,13 @@ int main(int, char **)
     SDL_SetTextureAlphaMod(texProjectileJoueur, 150);
     SDL_Texture *texNotesEnnemis = chargerImage(rendu, "notes-ennemis.png");
     SDL_SetTextureScaleMode(texNotesEnnemis, SDL_SCALEMODE_NEAREST);
+    SDL_Texture *texLaserGrille = chargerImage(rendu, "laser.png");
+    SDL_SetTextureBlendMode(texLaserGrille, SDL_BLENDMODE_ADD);
 
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
         texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
-        texJoueur == nullptr || texProjectileJoueur == nullptr || texNotesEnnemis == nullptr)
+        texJoueur == nullptr || texProjectileJoueur == nullptr ||
+        texNotesEnnemis == nullptr || texLaserGrille == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -95,12 +98,16 @@ int main(int, char **)
         SDL_DestroyTexture(texJoueur);
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyTexture(texNotesEnnemis);
+        SDL_DestroyTexture(texLaserGrille);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
         SDL_Quit();
         return 1;
     }
+
+    const TexturesMonde textures{texJoueur, texProjectileJoueur, texNotesEnnemis,
+                                 texLaserGrille};
 
     // Le décor : du plus loin (lent) au plus proche (rapide)
     constexpr float FACTEUR_FOND = 0.25f;
@@ -133,6 +140,7 @@ int main(int, char **)
         SDL_DestroyTexture(texJoueur);
         SDL_DestroyTexture(texProjectileJoueur);
         SDL_DestroyTexture(texNotesEnnemis);
+        SDL_DestroyTexture(texLaserGrille);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -261,7 +269,7 @@ int main(int, char **)
         SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
         SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
 
-        dessinerMonde(rendu, monde, texJoueur, texProjectileJoueur, texNotesEnnemis);
+        dessinerMonde(rendu, monde, textures);
 
         dessinerHUD(rendu, monde, niveau, declencheur);
 
@@ -312,6 +320,7 @@ int main(int, char **)
     SDL_DestroyTexture(texJoueur);
     SDL_DestroyTexture(texProjectileJoueur);
     SDL_DestroyTexture(texNotesEnnemis);
+    SDL_DestroyTexture(texLaserGrille);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

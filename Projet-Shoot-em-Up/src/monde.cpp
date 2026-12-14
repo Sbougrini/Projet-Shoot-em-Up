@@ -19,6 +19,12 @@ bool toucheGrille(Vecteur2 position, float rayon, Vecteur2 decalage)
 {
     for (float x = AIRE_X + decalage.x; x < AIRE_X + AIRE_LARGEUR; x += ESPACEMENT_GRILLE)
     {
+
+        if (x < AIRE_X + MARGE_GRILLE || x > AIRE_X + AIRE_LARGEUR - MARGE_GRILLE)
+        {
+            continue;
+        }
+
         if (std::fabs(position.x - x) < rayon + EPAISSEUR_GRILLE / 2)
         {
             return true;
@@ -27,6 +33,12 @@ bool toucheGrille(Vecteur2 position, float rayon, Vecteur2 decalage)
 
     for (float y = AIRE_Y + decalage.y; y < AIRE_Y + AIRE_HAUTEUR; y += ESPACEMENT_GRILLE)
     {
+
+        if (y < AIRE_Y + MARGE_GRILLE || y > AIRE_Y + AIRE_HAUTEUR - MARGE_GRILLE)
+        {
+            continue;
+        }
+
         if (std::fabs(position.y - y) < rayon + EPAISSEUR_GRILLE / 2)
         {
             return true;
@@ -111,14 +123,16 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     if (boss.peutTirer())
     {
         tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1, VITESSE_BALLES_BOSS_1,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1, CouleurNote::Turquoise);
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_1,
+                         CouleurNote::Turquoise);
         boss.tirer();
     }
 
     if (boss.peutTirerAnneauRage())
     {
         tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2, VITESSE_BALLES_BOSS_2,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2, CouleurNote::Turquoise);
+                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2,
+                         CouleurNote::Turquoise);
         boss.tirerAnneauRage();
     }
 
@@ -330,17 +344,20 @@ void Monde::lancerMotif(const Ennemi &ennemi)
     switch (ennemi.getType())
     {
     case TypeEnnemi::Droit:
-        tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Turquoise);
+        tirerEventail(positionEnnemi, PI / 2, 3, 8.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT,
+                      CouleurNote::Turquoise);
         break;
     case TypeEnnemi::Oscillant:
-        tirerAnneau(positionEnnemi, 0, 12, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Orange);
+        tirerAnneau(positionEnnemi, 0, 12, VITESSE_TIR_ENNEMI_DEFAUT,
+                    CouleurNote::Orange);
         break;
     case TypeEnnemi::Viseur: {
         const Vecteur2 positionJoueur = joueur.getPosition();
         const float dx = positionJoueur.x - positionEnnemi.x;
         const float dy = positionJoueur.y - positionEnnemi.y;
         const float angle = std::atan2(dy, dx);
-        tirerEventail(positionEnnemi, angle, 5, 12.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT, CouleurNote::Bleu);
+        tirerEventail(positionEnnemi, angle, 5, 12.0f * DEGRE, VITESSE_TIR_ENNEMI_DEFAUT,
+                      CouleurNote::Bleu);
     }
     break;
     }
