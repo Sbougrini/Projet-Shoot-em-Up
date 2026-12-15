@@ -3,7 +3,6 @@
 #include <array>
 #include <cassert>
 #include <cmath>
-#include <cstdio> // TEST TEMPORAIRE (std::printf) : à retirer après le test
 
 namespace
 {
@@ -200,9 +199,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 
     if (boss.reculEstDemande())
-    {
-        std::printf("recul, groupe %d\n", boss.getNumeroGroupe()); // TEST TEMPORAIRE
-        
+    {        
         const Vecteur2 centreNote{boss.getPosition().x,
                                   boss.getPosition().y + DISTANCE_NOTE};
         const Vecteur2 positionJoueur = joueur.getPosition();
@@ -226,8 +223,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 
     if (boss.lancementEstDemande())
-    {
-        std::printf("lancement, groupe %d\n", boss.getGroupeALancer()); // TEST TEMPORAIRE
+    {        
         changerVitesseGroupe(boss.getGroupeALancer(),
                              {directionNote.x * VITESSE_LANCEMENT_NOTE,
                               directionNote.y * VITESSE_LANCEMENT_NOTE});
