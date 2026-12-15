@@ -53,9 +53,21 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
         }
         const Vecteur2 positionEnnemi = ennemi.getPosition();
         const float rayonEnnemi = ennemi.getRayon();
+
+        // Le Viseur a un visage : on dessine la photo à la place du carré
+        if (ennemi.getType() == TypeEnnemi::Viseur)
+        {
+            const SDL_FRect destinationTete{positionEnnemi.x - TAILLE_TETE_ENNEMI / 2,
+                                            positionEnnemi.y - TAILLE_TETE_ENNEMI / 2,
+                                            TAILLE_TETE_ENNEMI, TAILLE_TETE_ENNEMI};
+            SDL_RenderTexture(rendu, textures.ennemiViseur, nullptr, &destinationTete);
+            continue; // on saute le carré de couleur
+        }
+
         const SDL_FRect carre{positionEnnemi.x - rayonEnnemi,
                               positionEnnemi.y - rayonEnnemi, 2 * rayonEnnemi,
                               2 * rayonEnnemi};
+
         // Une couleur par type, pour reconnaître les ennemis (CDC : silhouettes
         // reconnaissables)
         switch (ennemi.getType())
@@ -72,19 +84,19 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
         }
         SDL_RenderFillRect(rendu, &carre);
     }
-    
+
     const Boss &boss = monde.getBoss();
     if (boss.estActif())
     {
         const PhaseBoss phaseBoss = boss.getPhase();
         const Vecteur2 positionBoss = boss.getPosition();
         const float rayonBoss = boss.getRayon();
-        
+
         const bool premiereMoitie = std::fmod(boss.getMinuteur(), 0.2f) < 0.1f;
 
         if (boss.getType() == TypeBoss::Boss1)
         {
-            //Boss 1 : la tête change avec la phase
+            // Boss 1 : la tête change avec la phase
             SDL_Texture *tete = textures.boss1Phase1;
             if (phaseBoss == PhaseBoss::Phase2 ||
                 (phaseBoss == PhaseBoss::Transition && !premiereMoitie))
@@ -108,7 +120,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
         }
         else
         {
-            //Boss 2 : une expression par moment du combat            
+            // Boss 2 : une expression par moment du combat
             SDL_Texture *tete = textures.boss2Phase1;
             if (phaseBoss == PhaseBoss::Transition)
             {
