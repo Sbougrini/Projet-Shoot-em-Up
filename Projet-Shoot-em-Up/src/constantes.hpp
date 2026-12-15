@@ -73,6 +73,10 @@ constexpr float ECART_GRAPPE = 2.5f * DEGRE;
 constexpr float VITESSE_GRAPPE = 200.0f;
 constexpr float DISTANCE_APPARITION_GRAPPE = 60.0f;
 constexpr float DELAI_GRAPPE = 0.6f;
+constexpr int NOMBRE_POINTS_NOTE = 27;
+constexpr float DISTANCE_NOTE = 120.0f;
+constexpr float VITESSE_RECUL_NOTE = 40.0f;
+constexpr float VITESSE_LANCEMENT_NOTE = 260.0f;
 // Phase 1
 constexpr int NOMBRE_BALLES_BOSS_1 = 36;
 constexpr float VITESSE_BALLES_BOSS_1 = 160.0f;

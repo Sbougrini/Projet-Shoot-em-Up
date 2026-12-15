@@ -98,13 +98,50 @@ void Boss::mettreAJour(float duree)
             }
             if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
                 ((attaqueEnCours == AttaqueBoss2::Champ && minuteur >= DUREE_CHAMP) ||
-                 (attaqueEnCours == AttaqueBoss2::Note &&
-                  minuteur >= DUREE_DESSIN_NOTE) ||
                  (attaqueEnCours == AttaqueBoss2::Grappes &&
                   grappesTirees >= NOMBRE_GRAPPES)))
             {
                 etatAttaque = EtatAttaque::Repos;
                 minuteur = 0.0f;
+            }
+            // Boss 2, phase 1 : l'attaque "Note" (4 notes : dessin -> recul -> lancement)
+            if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
+                attaqueEnCours == AttaqueBoss2::Note)
+            {
+                minuteurNote += duree;
+
+                if (etapeNote == EtapeNote::Dessin && pointsPoses >= NOMBRE_POINTS_NOTE)
+                {
+                    // Les 27 points sont posés : la note recule (Monde calcule la
+                    // direction)
+                    etapeNote = EtapeNote::Recul;
+                    minuteurNote = 0.0f;
+                    reculDemande = true;
+                }
+                else if (etapeNote == EtapeNote::Recul &&
+                         minuteurNote >= DUREE_RECUL_NOTE)
+                {
+                    // Fin du recul : on lance CETTE note (on retient son groupe AVANT de
+                    // passer à la note suivante, qui aura un nouveau numéro)
+                    groupeALancer = numeroGroupe;
+                    lancementDemande = true;
+                    ++notesLancees;
+
+                    if (notesLancees < NOMBRE_NOTES)
+                    {
+                        // Note suivante : nouveau groupe, nouveau dessin
+                        etapeNote = EtapeNote::Dessin;
+                        pointsPoses = 0;
+                        minuteurNote = 0.0f;
+                        ++numeroGroupe;
+                    }
+                    else
+                    {
+                        // Les 4 notes sont parties : fin de l'attaque
+                        etatAttaque = EtatAttaque::Repos;
+                        minuteur = 0.0f;
+                    }
+                }
             }
             break;
         case EtatAttaque::Repos:
@@ -225,6 +262,54 @@ void Boss::tirerGrappe()
     ++grappesTirees;
 }
 
+bool Boss::peutPoserPointNote() const
+{
+    if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
+        etatAttaque == EtatAttaque::Salve && attaqueEnCours == AttaqueBoss2::Note &&
+        pointsPoses < NOMBRE_POINTS_NOTE &&
+        minuteurNote >= pointsPoses * INTERVALLE_POINT_NOTE &&
+        etapeNote == EtapeNote::Dessin)
+    {
+        return true;
+    }
+    return false;
+}
+
+void Boss::poserPointNote()
+{
+    ++pointsPoses;
+}
+
+bool Boss::reculEstDemande() const
+{
+    return reculDemande;
+}
+
+void Boss::reculFait()
+{
+    reculDemande = false;
+}
+
+bool Boss::lancementEstDemande() const
+{
+    return lancementDemande;
+}
+
+void Boss::lancementFait()
+{
+    lancementDemande = false;
+}
+
+int Boss::getNumeroGroupe() const
+{
+    return numeroGroupe;
+}
+
+int Boss::getGroupeALancer() const
+{
+    return groupeALancer;
+}
+
 bool Boss::estActif() const
 {
     return actif;
@@ -300,6 +385,11 @@ float Boss::getProgressionTransition() const
     return std::min(1.0f, minuteur / DUREE_TRANSITION);
 }
 
+int Boss::getPointsPoses() const
+{
+    return pointsPoses;
+}
+
 void Boss::commencerAttaque()
 {
     etatAttaque = EtatAttaque::Avertissement;
@@ -307,5 +397,14 @@ void Boss::commencerAttaque()
     angleTrou = nouvelAngleTrou();
     decalageGrille = {auHasard(0, ESPACEMENT_GRILLE), auHasard(0, ESPACEMENT_GRILLE)};
     grappesTirees = 0;
-    minuteurGrappe = 0.0f;
+    minuteurGrappe = 0.0f;    
+
+    // Remise à zéro de l'attaque "Note" (et un nouveau groupe pour sa première note)
+    etapeNote = EtapeNote::Dessin;
+    notesLancees = 0;
+    pointsPoses = 0;
+    minuteurNote = 0.0f;
+    ++numeroGroupe;
+    reculDemande = false;
+    lancementDemande = false;
 }

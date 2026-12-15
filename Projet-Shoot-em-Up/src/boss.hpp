@@ -31,6 +31,12 @@ enum AttaqueBoss2
     Note
 };
 
+enum EtapeNote
+{
+    Dessin,
+    Recul
+};
+
 class Boss
 {
 public:
@@ -46,6 +52,14 @@ public:
     void tirerChamp();
     bool peutTirerGrappe() const;
     void tirerGrappe();
+    bool peutPoserPointNote() const;
+    void poserPointNote();
+    bool reculEstDemande() const;
+    void reculFait();
+    bool lancementEstDemande() const;
+    void lancementFait();
+    int getNumeroGroupe() const;
+    int getGroupeALancer() const;
 
     bool estActif() const;
     bool estDetruit() const;
@@ -63,7 +77,7 @@ public:
     bool estEnRage() const;
     Vecteur2 getDecalageGrille() const;
     float getProgressionTransition() const;
-
+    int getPointsPoses() const;
 
 private:
     Vecteur2 position = {};
@@ -83,6 +97,14 @@ private:
     float minuteurChamp = 0.0f;
     int grappesTirees = 0;
     float minuteurGrappe = 0.0f;
+    int pointsPoses = 0;
+    EtapeNote etapeNote = EtapeNote::Dessin;
+    int notesLancees = 0;
+    float minuteurNote = 0.0f;
+    int numeroGroupe = 0;
+    int groupeALancer = 0;
+    bool reculDemande = false;
+    bool lancementDemande = false;
 
     static constexpr int PV_BOSS = 300;
     static constexpr float RAYON_BOSS = 40.0f;
@@ -98,8 +120,10 @@ private:
     static constexpr float DUREE_DESSIN_NOTE = 2.0f;
     static constexpr float INTERVALLE_CHAMP = 0.15f;
     static constexpr int NOMBRE_GRAPPES = 4;
-    static constexpr float INTERVALLE_GRAPPES = 0.5;
-
+    static constexpr float INTERVALLE_GRAPPES = 0.5f;
+    static constexpr float INTERVALLE_POINT_NOTE = 0.04f;
+    static constexpr int NOMBRE_NOTES = 4;
+    static constexpr float DUREE_RECUL_NOTE = 0.4f;
 
     void commencerAttaque();
 };

@@ -50,10 +50,11 @@ private:
     std::vector<Ennemi> ennemis;
     std::vector<int> indicesLibres;
     int score = 0;
+    Vecteur2 directionNote = {0.0f, 1.0f};
 
     void creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
                          CouleurNote couleur = CouleurNote::Turquoise,
-                         float delai = 0.0f);
+                         float delai = 0.0f, int groupe = 0);
     void tirerEventail(Vecteur2 origine, float angleCentral, int nombreBalles,
                        float ecart, float vitesse, CouleurNote couleur);
     void tirerAnneau(Vecteur2 origine, float angleDepart, int nombreBalles, float vitesse,
@@ -62,4 +63,5 @@ private:
                           float angleTrou, float largeurTrou, CouleurNote couleur);
     void lancerMotif(const Ennemi &ennemi);
     void libererProjectile(int indice);
+    void changerVitesseGroupe(int groupe, Vecteur2 vitesse);
 };

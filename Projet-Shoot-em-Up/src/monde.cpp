@@ -3,6 +3,7 @@
 #include <array>
 #include <cassert>
 #include <cmath>
+#include <cstdio> // TEST TEMPORAIRE (std::printf) : à retirer après le test
 
 namespace
 {
@@ -66,6 +67,12 @@ constexpr float HAUTEUR_ENTREE_BASSE = 160.0f;
 constexpr float X_GAUCHE = AIRE_X - DECALAGE_ENTREES;
 constexpr float X_DROITE = AIRE_X + AIRE_LARGEUR + DECALAGE_ENTREES;
 constexpr float Y_HAUT = AIRE_Y - DECALAGE_ENTREES;
+
+constexpr std::array<Vecteur2, NOMBRE_POINTS_NOTE> FORME_NOTE = {
+    {{-24, 48}, {-24, 36}, {-12, 24}, {0, 24},   {12, 36},  {12, 48},  {0, 60},
+     {-12, 60}, {-12, 48}, {0, 36},   {0, 48},   {-12, 36}, {12, 24},  {12, 12},
+     {12, 0},   {12, -12}, {12, -24}, {12, -36}, {12, -48}, {12, -60}, {12, -72},
+     {24, -60}, {36, -48}, {36, -36}, {48, -24}, {48, -12}, {36, 0}}};
 
 // Les 8 entrées (« vagues » 0 à 7 du CDC), de gauche à droite en passant par le haut
 constexpr std::array<PointEntree, NOMBRE_ENTREES> POINTS_ENTREE = {{
@@ -134,6 +141,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
                              VITESSE_BALLES_BOSS_1, boss.getAngleTrou(),
                              LARGEUR_TROU_BOSS_1, CouleurNote::Turquoise);
         }
+        // NETTOYAGE
         else
         {
             tirerEventail(boss.getPosition(), boss.getAngleTrou(), NOMBRE_BALLES_GRAPPE,
@@ -179,6 +187,51 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
                             CouleurNote::Bleu, DELAI_GRAPPE);
         }
         boss.tirerGrappe();
+    }       
+    while (boss.peutPoserPointNote())
+    {
+        const Vecteur2 point = FORME_NOTE[boss.getPointsPoses()];
+        const Vecteur2 position{boss.getPosition().x + point.x,
+                                boss.getPosition().y + DISTANCE_NOTE + point.y};
+
+        creerProjectile(position, {0.0f, 0.0f}, RAYON_TIR_ENNEMI, Camp::Ennemi,
+                        CouleurNote::Orange, 0.0f, boss.getNumeroGroupe());
+        boss.poserPointNote();
+    }
+
+    if (boss.reculEstDemande())
+    {
+        std::printf("recul, groupe %d\n", boss.getNumeroGroupe()); // TEST TEMPORAIRE
+        
+        const Vecteur2 centreNote{boss.getPosition().x,
+                                  boss.getPosition().y + DISTANCE_NOTE};
+        const Vecteur2 positionJoueur = joueur.getPosition();
+        const float dx = positionJoueur.x - centreNote.x;
+        const float dy = positionJoueur.y - centreNote.y;
+        const float longueur = std::sqrt(dx * dx + dy * dy);
+
+        if (longueur > 0.0f)
+        {
+            directionNote = {dx / longueur, dy / longueur};
+        }
+        else
+        {
+            directionNote = {0.0f, 1.0f};
+        }
+
+        changerVitesseGroupe(boss.getNumeroGroupe(),
+                             {-directionNote.x * VITESSE_RECUL_NOTE,
+                              -directionNote.y * VITESSE_RECUL_NOTE});
+        boss.reculFait();
+    }
+
+    if (boss.lancementEstDemande())
+    {
+        std::printf("lancement, groupe %d\n", boss.getGroupeALancer()); // TEST TEMPORAIRE
+        changerVitesseGroupe(boss.getGroupeALancer(),
+                             {directionNote.x * VITESSE_LANCEMENT_NOTE,
+                              directionNote.y * VITESSE_LANCEMENT_NOTE});
+        boss.lancementFait();
     }
 
     if (boss.getPhase() == PhaseBoss::Transition)
@@ -444,7 +497,7 @@ const EvenementsMonde &Monde::getEvenements() const
 }
 
 void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
-                            CouleurNote couleur, float delai)
+                            CouleurNote couleur, float delai, int groupe)
 {
     if (indicesLibres.empty())
     {
@@ -455,11 +508,27 @@ void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Ca
 
     const Vecteur2 vitesseDeDepart = (delai > 0.0f) ? Vecteur2{0.0f, 0.0f} : vitesse;
 
-    projectiles[indice] = {position, vitesseDeDepart, rayon, camp, true, couleur, delai, vitesse};
+    projectiles[indice] = {position, vitesseDeDepart, rayon,   camp,  true,
+                           couleur,  delai,           vitesse, groupe};
 }
 
 void Monde::libererProjectile(int indice)
 {
     projectiles[indice].actif = false;
     indicesLibres.push_back(indice);
+}
+
+void Monde::changerVitesseGroupe(int groupe, Vecteur2 vitesse)
+{
+    if (groupe == 0)
+    {
+        return;
+    }
+    for (Projectile &projectile : projectiles)
+    {
+        if (projectile.actif && projectile.groupe == groupe)
+        {
+            projectile.vitesse = vitesse;
+        }
+    }
 }
