@@ -44,45 +44,34 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
     SDL_SetRenderClipRect(rendu, &zone);
 
-    // Les ennemis actifs : carrés rouges
+        // Les ennemis actifs : une tête (photo) par type d'ennemi
     for (const Ennemi &ennemi : monde.getEnnemis())
     {
         if (!ennemi.estActif())
         {
             continue;
         }
-        const Vecteur2 positionEnnemi = ennemi.getPosition();
-        const float rayonEnnemi = ennemi.getRayon();
 
-        // Le Viseur a un visage : on dessine la photo à la place du carré
-        if (ennemi.getType() == TypeEnnemi::Viseur)
-        {
-            const SDL_FRect destinationTete{positionEnnemi.x - TAILLE_TETE_ENNEMI / 2,
-                                            positionEnnemi.y - TAILLE_TETE_ENNEMI / 2,
-                                            TAILLE_TETE_ENNEMI, TAILLE_TETE_ENNEMI};
-            SDL_RenderTexture(rendu, textures.ennemiViseur, nullptr, &destinationTete);
-            continue; // on saute le carré de couleur
-        }
-
-        const SDL_FRect carre{positionEnnemi.x - rayonEnnemi,
-                              positionEnnemi.y - rayonEnnemi, 2 * rayonEnnemi,
-                              2 * rayonEnnemi};
-
-        // Une couleur par type, pour reconnaître les ennemis (CDC : silhouettes
-        // reconnaissables)
+        // On choisit la texture selon le type, puis un seul dessin pour tous
+        SDL_Texture *tete = textures.ennemiDroit;
         switch (ennemi.getType())
         {
         case TypeEnnemi::Droit:
-            SDL_SetRenderDrawColor(rendu, 230, 60, 60, 255); // rouge
+            tete = textures.ennemiDroit;
             break;
         case TypeEnnemi::Oscillant:
-            SDL_SetRenderDrawColor(rendu, 70, 200, 90, 255); // vert
+            tete = textures.ennemiOscillant;
             break;
         case TypeEnnemi::Viseur:
-            SDL_SetRenderDrawColor(rendu, 255, 150, 40, 255); // orange
+            tete = textures.ennemiViseur;
             break;
         }
-        SDL_RenderFillRect(rendu, &carre);
+
+        const Vecteur2 positionEnnemi = ennemi.getPosition();
+        const SDL_FRect destinationTete{positionEnnemi.x - TAILLE_TETE_ENNEMI / 2,
+                                        positionEnnemi.y - TAILLE_TETE_ENNEMI / 2,
+                                        TAILLE_TETE_ENNEMI, TAILLE_TETE_ENNEMI};
+        SDL_RenderTexture(rendu, tete, nullptr, &destinationTete);
     }
 
     const Boss &boss = monde.getBoss();
