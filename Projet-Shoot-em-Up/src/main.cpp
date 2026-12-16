@@ -4,6 +4,7 @@
 #include "champEtoiles.hpp"
 #include "constantes.hpp"
 #include "interface.hpp"
+#include "jeu.hpp"
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
@@ -99,6 +100,11 @@ int main(int, char **)
     SDL_Texture *texEnnemiOscillant = chargerImage(rendu, "ennemi_3.png");
     SDL_SetTextureScaleMode(texEnnemiDroit, SDL_SCALEMODE_LINEAR);
     SDL_SetTextureScaleMode(texEnnemiOscillant, SDL_SCALEMODE_LINEAR);
+    SDL_Texture *texFondMenu = chargerImage(rendu, "fond_menu.png");
+    SDL_Texture *texFondJeu = chargerImage(rendu, "fond_jeu.png");
+    SDL_SetTextureColorMod(texFondJeu, static_cast<Uint8>(FOND_JEU_R),
+                           static_cast<Uint8>(FOND_JEU_G),
+                           static_cast<Uint8>(FOND_JEU_B));
 
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
         texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
@@ -107,7 +113,8 @@ int main(int, char **)
         texBoss1Phase1 == nullptr || texBoss1Phase2 == nullptr ||
         texBoss2Phase1 == nullptr || texBoss2Transition == nullptr ||
         texBoss2Phase2 == nullptr || texEnnemiViseur == nullptr ||
-        texEnnemiDroit == nullptr || texEnnemiOscillant == nullptr)
+        texEnnemiDroit == nullptr || texEnnemiOscillant == nullptr ||
+        texFondMenu == nullptr || texFondJeu == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -127,6 +134,8 @@ int main(int, char **)
         SDL_DestroyTexture(texEnnemiViseur);
         SDL_DestroyTexture(texEnnemiDroit);
         SDL_DestroyTexture(texEnnemiOscillant);
+        SDL_DestroyTexture(texFondMenu);
+        SDL_DestroyTexture(texFondJeu);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -179,6 +188,8 @@ int main(int, char **)
         SDL_DestroyTexture(texEnnemiViseur);
         SDL_DestroyTexture(texEnnemiDroit);
         SDL_DestroyTexture(texEnnemiOscillant);
+        SDL_DestroyTexture(texFondMenu);
+        SDL_DestroyTexture(texFondJeu);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -186,7 +197,15 @@ int main(int, char **)
         return 1;
     }
 
-    bool bossApparu = false;
+    // Les écrans (menu, pause, fin de partie...) : machine à états de Jeu
+    Jeu jeu;
+
+    // Enchaînement des boss dans le niveau : 0 = pas encore de boss, 1 = boss 1, 2 = boss
+    // 2
+    constexpr float DELAI_BOSS_SUIVANT = 3.0f; // pause entre les deux boss
+    int numeroBoss = 0;
+    float minuteurBossSuivant = 0.0f;
+
     Declencheur declencheur;
     declencheur.charger(niveau.apparitions);
 
@@ -203,50 +222,50 @@ int main(int, char **)
             {
                 enCours = false;
             }
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_ESCAPE)
+            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat)
             {
-                enCours = false;
+                // Toutes les touches passent par Jeu : c'est lui qui sait quoi en faire
+                // selon l'écran (Échap = pause en jeu, retour dans les sous-menus...)
+                jeu.gererTouche(evenement.key.scancode);
+
+                // TOUCHES DE TEST (seulement pendant le jeu) : à retirer au nettoyage
+                if (jeu.getEcran() == Ecran::Jeu)
+                {
+                    // E = un ennemi au hasard
+                    if (evenement.key.scancode == SDL_SCANCODE_E)
+                    {
+                        monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
+                                              std::rand() % NOMBRE_ENTREES);
+                    }
+                    // B = boss 1, V = boss 2 (contournent numeroBoss : pas de victoire)
+                    if (evenement.key.scancode == SDL_SCANCODE_B)
+                    {
+                        monde.faireApparaitreBoss(TypeBoss::Boss1);
+                    }
+                    if (evenement.key.scancode == SDL_SCANCODE_V)
+                    {
+                        monde.faireApparaitreBoss(TypeBoss::Boss2);
+                    }
+                }
             }
-            // TOUCHE TEMPORAIRE
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_E)
-            {
-                monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
-                                      std::rand() % NOMBRE_ENTREES);
-            }
-            // TEST TEMPORAIRE : N = fin de niveau (remplacée par la transition de jeu,
-            // Astor)
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_N)
-            {
-                monde.preparerNiveauSuivant();
-            }
-            // TEST TEMPORAIRE : R = nouvelle partie (remplacée par "rejouer" dans jeu,
-            // Astor)
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_R)
-            {
-                monde = Monde{}; // monde neuf : joueur, score, ennemis, pool
-                declencheur.charger(
-                    niveau.apparitions); // les apparitions repartent de la distance 0
-                bossApparu = false;
-            }
-            // TEST TEMPORAIRE : B = faire apparaître le boss
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_B)
-            {
-                monde.faireApparaitreBoss(TypeBoss::Boss1);
-            }
-            // TEST TEMPORAIRE : V = faire apparaître le 2e boss
-            if (evenement.type == SDL_EVENT_KEY_DOWN && !evenement.key.repeat &&
-                evenement.key.scancode == SDL_SCANCODE_V)
-            {
-                monde.faireApparaitreBoss(TypeBoss::Boss2);
-            }
+        }
+        // "Quitter" choisi dans le menu
+        if (jeu.doitQuitter())
+        {
+            enCours = false;
         }
         if (!enCours)
             break;
+
+        // "Jouer" choisi dans le menu : partie neuve (remplace l'ancienne touche R)
+        if (jeu.nouvellePartieDemandee())
+        {
+            monde = Monde{}; // monde neuf : joueur, score, ennemis, pool, boss
+            declencheur.charger(niveau.apparitions); // les apparitions repartent de 0
+            numeroBoss = 0;
+            minuteurBossSuivant = 0.0f;
+            jeu.partieLancee();
+        }
 
         const Uint64 maintenant = SDL_GetTicksNS();
         reserve += std::min((maintenant - precedent) / 1.0e9f, 0.1f);
@@ -263,16 +282,31 @@ int main(int, char **)
 
         while (reserve >= PAS_FIXE)
         {
-            // PROVISOIRE : partie perdue = tout est figé (avant l'écran de défaite)
-            if (!monde.estPerdu())
+            // Le monde n'avance QUE sur l'écran Jeu : menu, pause et fin de partie = figé
+            if (jeu.getEcran() == Ecran::Jeu)
             {
                 declencheur.mettreAJour(PAS_FIXE, niveau.vitesse, monde);
-                if (!bossApparu && niveau.distanceBoss >= 0.0f &&
+
+                // Boss 1 : quand la distance du niveau est atteinte
+                if (numeroBoss == 0 && niveau.distanceBoss >= 0.0f &&
                     declencheur.getDistance() >= niveau.distanceBoss)
                 {
                     monde.faireApparaitreBoss(TypeBoss::Boss1);
-                    bossApparu = true;
+                    numeroBoss = 1;
                 }
+
+                // Boss 2 : quelques secondes après la mort du boss 1
+                const Boss &boss = monde.getBoss();
+                if (numeroBoss == 1 && boss.estDetruit())
+                {
+                    minuteurBossSuivant += PAS_FIXE;
+                    if (minuteurBossSuivant >= DELAI_BOSS_SUIVANT)
+                    {
+                        monde.faireApparaitreBoss(TypeBoss::Boss2);
+                        numeroBoss = 2;
+                    }
+                }
+
                 monde.mettreAJour(PAS_FIXE, entrees);
 
                 const EvenementsMonde &evenements = monde.getEvenements();
@@ -295,6 +329,16 @@ int main(int, char **)
 
                 parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
                 champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
+
+                // Fin de partie : on change d'écran, donc le monde se fige tout seul
+                if (monde.estPerdu())
+                {
+                    jeu.finDePartie(false, monde.getScore());
+                }
+                else if (numeroBoss == 2 && monde.getBoss().estDetruit())
+                {
+                    jeu.finDePartie(true, monde.getScore());
+                }
             }
             // Toujours consommer la réserve, sinon cette boucle ne finit jamais
             reserve -= PAS_FIXE;
@@ -303,48 +347,98 @@ int main(int, char **)
         SDL_SetRenderDrawColor(rendu, 12, 12, 24, 255);
         SDL_RenderClear(rendu);
 
-        SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-        parallaxe.dessiner(rendu);
-        champEtoiles.dessiner(rendu);
-
-        const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR, HAUTEUR_BROUILLARD};
-        const SDL_FRect brouillardBas{AIRE_X, AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
-                                      AIRE_LARGEUR, HAUTEUR_BROUILLARD};
-        SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
-        SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
-
-        dessinerMonde(rendu, monde, textures);
-
-        dessinerHUD(rendu, monde, niveau, declencheur);
-
-        const std::string texteProjectiles =
-            "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
-
-        SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 100, texteProjectiles.c_str());
-
-        const std::string texteDistance =
-            "Distance : " + std::to_string(static_cast<int>(declencheur.getDistance()));
-        const std::string texteEnnemis =
-            "Ennemis : " + std::to_string(monde.getEnnemis().size());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 116, texteDistance.c_str());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 132, texteEnnemis.c_str());
-
-        // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du niveau
-        const float distanceProchaine = declencheur.getDistanceProchaine();
-        const std::string texteProchaine =
-            distanceProchaine >= 0.0f
-                ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
-                : "Prochaine : aucune";
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
-
-        // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
-        if (monde.estPerdu())
+        const Ecran ecran = jeu.getEcran();
+        if (ecran == Ecran::Menu)
         {
-            const char *texteDefaite = "PERDU";
-            const float largeurTexte = 5 * 8.0f;
-            SDL_RenderDebugText(rendu, AIRE_X + AIRE_LARGEUR / 2 - largeurTexte / 2,
-                                AIRE_Y + AIRE_HAUTEUR / 2, texteDefaite);
+            dessinerMenu(rendu, jeu, texFondMenu);
+        }
+        else if (ecran == Ecran::Commandes)
+        {
+            dessinerCommandes(rendu, texFondMenu);
+        }
+        else if (ecran == Ecran::Credits)
+        {
+            // EN ATTENDANT dessinerCredits : le fond du menu seul
+            SDL_RenderTexture(rendu, texFondMenu, nullptr, nullptr);
+        }
+        else
+        {
+            // Jeu, Pause, Victoire, Defaite : le jeu est dessiné (figé hors de Jeu)
+
+            // 1. Le décor de fond sur toute la fenêtre (sous l'aire et le HUD)
+            SDL_RenderTexture(rendu, texFondJeu, nullptr, nullptr);
+
+            // 2. La "fenêtre" de jeu, sombre, posée par-dessus
+            SDL_SetRenderDrawColor(rendu, 12, 12, 24, 255);
+            SDL_RenderFillRect(rendu, &aireDeJeu);
+
+            // 3. Le contenu de l'aire (comme avant)
+            SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
+            parallaxe.dessiner(rendu);
+            champEtoiles.dessiner(rendu);
+
+            const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR,
+                                           HAUTEUR_BROUILLARD};
+            const SDL_FRect brouillardBas{AIRE_X,
+                                          AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
+                                          AIRE_LARGEUR, HAUTEUR_BROUILLARD};
+            SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
+            SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
+
+            dessinerMonde(rendu, monde, textures);
+            SDL_SetRenderDrawColor(rendu, 57, 197, 187, 255);
+            SDL_RenderRect(rendu, &aireDeJeu);
+            dessinerHUD(rendu, monde, niveau, declencheur);
+
+            const std::string texteProjectiles =
+                "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
+
+            SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 100, texteProjectiles.c_str());
+
+            const std::string texteDistance =
+                "Distance : " +
+                std::to_string(static_cast<int>(declencheur.getDistance()));
+            const std::string texteEnnemis =
+                "Ennemis : " + std::to_string(monde.getEnnemis().size());
+            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 116, texteDistance.c_str());
+            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 132, texteEnnemis.c_str());
+
+            // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du
+            // niveau
+            const float distanceProchaine = declencheur.getDistanceProchaine();
+            const std::string texteProchaine =
+                distanceProchaine >= 0.0f
+                    ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
+                    : "Prochaine : aucune";
+            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
+
+            if (ecran == Ecran::Pause)
+            {
+                dessinerPause(rendu, jeu);
+            }
+            else if (ecran == Ecran::Victoire || ecran == Ecran::Defaite)
+            {
+                // PROVISOIRE (en attendant dessinerFinDePartie) : texte au centre de
+                // l'aire, 8 px par lettre
+                const std::string titre =
+                    (ecran == Ecran::Victoire) ? "VICTOIRE !" : "PERDU";
+                const std::string score =
+                    "Score : " + std::to_string(jeu.getScoreFinal());
+                const std::string aide = "Entree : menu";
+                const float centreX = AIRE_X + AIRE_LARGEUR / 2;
+                const float centreY = AIRE_Y + AIRE_HAUTEUR / 2;
+                SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+                SDL_RenderDebugText(rendu,
+                                    centreX - static_cast<float>(titre.size()) * 8.0f / 2,
+                                    centreY - 16.0f, titre.c_str());
+                SDL_RenderDebugText(rendu,
+                                    centreX - static_cast<float>(score.size()) * 8.0f / 2,
+                                    centreY, score.c_str());
+                SDL_RenderDebugText(rendu,
+                                    centreX - static_cast<float>(aide.size()) * 8.0f / 2,
+                                    centreY + 24.0f, aide.c_str());
+            }
         }
 
         SDL_RenderPresent(rendu);
@@ -367,6 +461,8 @@ int main(int, char **)
     SDL_DestroyTexture(texEnnemiViseur);
     SDL_DestroyTexture(texEnnemiDroit);
     SDL_DestroyTexture(texEnnemiOscillant);
+    SDL_DestroyTexture(texFondMenu);
+    SDL_DestroyTexture(texFondJeu);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

@@ -11,6 +11,9 @@ enum class Ecran
     Credits
 };
 
+constexpr int NOMBRE_CHOIX_MENU = 4;
+constexpr int NOMBRE_CHOIX_PAUSE = 2;
+
 class Jeu
 {
 private:
@@ -20,9 +23,6 @@ private:
     bool quitter = false;
     bool nouvellePartie = false;
     int choixPause = 0;
-
-    static constexpr int NOMBRE_CHOIX_MENU = 4;
-    static constexpr int NOMBRE_CHOIX_PAUSE = 2;
 
 public:
     void gererTouche(SDL_Scancode touche);

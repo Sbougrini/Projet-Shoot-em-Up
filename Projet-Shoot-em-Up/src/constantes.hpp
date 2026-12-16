@@ -16,6 +16,11 @@ constexpr float HUD_LARGEUR = LARGEUR_FENETRE - HUD_X - MARGE;
 
 constexpr float HAUTEUR_BROUILLARD = 150.0f;
 
+// Assombrissement du fond de jeu (lisibilité des balles et du HUD)
+constexpr int FOND_JEU_R = 140;
+constexpr int FOND_JEU_G = 140;
+constexpr int FOND_JEU_B = 160;
+
 // CHAMP ETOILES
 
 constexpr float FOCALE = 1.0f;

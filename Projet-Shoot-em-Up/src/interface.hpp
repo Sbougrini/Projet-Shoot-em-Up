@@ -1,10 +1,15 @@
 #pragma once
-#include <SDL3/SDL.h>
+#include "apparition.hpp"
+#include "jeu.hpp"
 #include "monde.hpp"
 #include "niveau.hpp"
-#include "apparition.hpp"
+#include <SDL3/SDL.h>
 
 void dessinerHUD(SDL_Renderer *rendu, const Monde &monde, const Niveau &niveau,
                  const Declencheur &declencheur);
 
+void dessinerMenu(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *fond);
 
+void dessinerPause(SDL_Renderer *rendu, const Jeu &jeu);
+
+void dessinerCommandes(SDL_Renderer *rendu, SDL_Texture *fond);

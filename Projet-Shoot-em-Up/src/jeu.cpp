@@ -16,7 +16,7 @@ void Jeu::gererTouche(SDL_Scancode touche)
             choixMenu = (choixMenu + 1) % NOMBRE_CHOIX_MENU;
         }
 
-        else if (touche == SDL_SCANCODE_RETURN)
+        else if (touche == SDL_SCANCODE_SPACE)
         {
             switch (choixMenu)
             {
