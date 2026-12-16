@@ -11,8 +11,19 @@ void Projectile::avancer(float duree)
         }
         return;
     }    
+    vitesse.x += acceleration.x * duree;
+    vitesse.y += acceleration.y * duree;
     position.x += vitesse.x * duree;
     position.y += vitesse.y * duree;
+
+    if (minuteurExplosion > 0.0f)
+    {
+        minuteurExplosion -= duree;
+        if (minuteurExplosion <= 0.0f)
+        {
+            explose = true;
+        }
+    }
 }
 
 bool Projectile::estSorti() const

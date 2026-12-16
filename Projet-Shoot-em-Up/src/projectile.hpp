@@ -23,12 +23,15 @@ struct Projectile
     float rayon = 0.0f;
 
     Camp camp = Camp::Joueur;
-        
+
     bool actif = false;
     CouleurNote couleur = CouleurNote::Turquoise;
     float delaiLancement = 0.0f;
     Vecteur2 vitesseDifferee = {};
     int groupe = 0;
+    Vecteur2 acceleration = {};
+    float minuteurExplosion = 0.0f;
+    bool explose = false;
 
     void avancer(float duree);
     bool estSorti() const;

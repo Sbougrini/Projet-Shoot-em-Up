@@ -166,6 +166,8 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
 
         if ((boss.getPhase() == PhaseBoss::Phase1 &&
              boss.getEtatAttaque() == EtatAttaque::Avertissement) ||
+            (boss.getType() == TypeBoss::Boss2 && boss.getPhase() == PhaseBoss::Phase2 &&
+             boss.getEtatAttaque() == EtatAttaque::Avertissement) ||
             boss.annonceAnneauRage())
         {
 
@@ -173,7 +175,9 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
             const int nombrePoints =
                 enPhase2 ? NOMBRE_BALLES_BOSS_2 : NOMBRE_BALLES_BOSS_1;
             const float largeurTrou =
-                enPhase2 ? LARGEUR_TROU_BOSS_2 : LARGEUR_TROU_BOSS_1;
+                (boss.getType() == TypeBoss::Boss2)
+                    ? 0.0f
+                    : (enPhase2 ? LARGEUR_TROU_BOSS_2 : LARGEUR_TROU_BOSS_1);
 
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(rendu, 255, 255, 255, 120);
@@ -196,7 +200,7 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_NONE);
         }
 
-        if (boss.getPhase() == PhaseBoss::Phase2 &&
+        if (boss.getType() == TypeBoss::Boss1 && boss.getPhase() == PhaseBoss::Phase2 &&
             (boss.getEtatAttaque() == EtatAttaque::Avertissement ||
              boss.getEtatAttaque() == EtatAttaque::Salve))
         {

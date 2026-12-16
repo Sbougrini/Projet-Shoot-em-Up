@@ -112,6 +112,9 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         joueur.tirer();
         evenements.tirJoueur = true;
     }
+
+    std::vector<Vecteur2> explosions;
+
     for (int i = 0; i < TAILLE_POOL_PROJECTILES; ++i)
     {
         Projectile &projectile = projectiles[i];
@@ -120,11 +123,32 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
             continue;
         }
         projectile.avancer(duree);
+        if (projectile.explose)
+        {
+            explosions.push_back(projectile.position);
+            libererProjectile(i);
+            continue;
+        }
         if (projectile.estSorti())
         {
             libererProjectile(i);
         }
     }
+
+    for (const Vecteur2 &centre : explosions)
+    {
+        const float ecart = 2 * PI / NOMBRE_ECLATS;
+        const float decalage = auHasard(0.0f, ecart);
+        for (int i = 0; i < NOMBRE_ECLATS; ++i)
+        {
+            const float angle = decalage + static_cast<float>(i) * ecart;
+            const Vecteur2 vitesseEclat{std::cos(angle) * VITESSE_ECLATS,
+                                        std::sin(angle) * VITESSE_ECLATS};
+            creerProjectile(centre, vitesseEclat, RAYON_TIR_ENNEMI, Camp::Ennemi,
+                            CouleurNote::Bleu, 0.0f, 0, Vecteur2{0.0f, GRAVITE_ECLATS});
+        }
+    }
+
     for (Ennemi &ennemi : ennemis)
     {
         ennemi.mettreAJour(duree);
@@ -167,6 +191,33 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         boss.tirerChamp();
     }
 
+    if (boss.peutTirerCascade())
+    {
+        const float balancier =
+            AMPLITUDE_BALAYAGE * std::sin(VITESSE_BALAYAGE * boss.getMinuteur());
+        const float angles[2] = {-PI / 2 + balancier, -PI / 2 - balancier};
+        for (const float angle : angles)
+        {
+            const Vecteur2 vitesseBalle{std::cos(angle) * VITESSE_CASCADE,
+                                        std::sin(angle) * VITESSE_CASCADE};
+            creerProjectile(boss.getPosition(), vitesseBalle, RAYON_TIR_ENNEMI,
+                            Camp::Ennemi, CouleurNote::Rose, 0.0f, 0,
+                            Vecteur2{0.0f, GRAVITE_CASCADE});
+        }
+        boss.tirerCascade();
+    }
+
+    if (boss.peutLancerFusee())
+    {
+        const float angle = -PI / 2 + auHasard(-35.0f * DEGRE, 35.0f * DEGRE);
+        const Vecteur2 vitesseFusee{std::cos(angle) * VITESSE_FUSEE,
+                                    std::sin(angle) * VITESSE_FUSEE};
+        creerProjectile(boss.getPosition(), vitesseFusee, RAYON_TIR_ENNEMI, Camp::Ennemi,
+                        CouleurNote::Orange, 0.0f, 0, Vecteur2{0.0f, GRAVITE_CASCADE},
+                        DELAI_EXPLOSION);
+        boss.lancerFusee();
+    }
+
     if (boss.peutTirerGrappe())
     {
         const Vecteur2 origine = boss.getPosition();
@@ -186,7 +237,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
                             CouleurNote::Bleu, DELAI_GRAPPE);
         }
         boss.tirerGrappe();
-    }       
+    }
     while (boss.peutPoserPointNote())
     {
         const Vecteur2 point = FORME_NOTE[boss.getPointsPoses()];
@@ -199,7 +250,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 
     if (boss.reculEstDemande())
-    {        
+    {
         const Vecteur2 centreNote{boss.getPosition().x,
                                   boss.getPosition().y + DISTANCE_NOTE};
         const Vecteur2 positionJoueur = joueur.getPosition();
@@ -223,7 +274,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     }
 
     if (boss.lancementEstDemande())
-    {        
+    {
         changerVitesseGroupe(boss.getGroupeALancer(),
                              {directionNote.x * VITESSE_LANCEMENT_NOTE,
                               directionNote.y * VITESSE_LANCEMENT_NOTE});
@@ -322,7 +373,7 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
         joueur.recevoirCoup();
     }
 
-    if (boss.getPhase() == PhaseBoss::Phase2 &&
+    if (boss.getType() == TypeBoss::Boss1 && boss.getPhase() == PhaseBoss::Phase2 &&
         boss.getEtatAttaque() == EtatAttaque::Salve &&
         toucheGrille(positionJoueur, RAYON_HITBOX_JOUEUR, boss.getDecalageGrille()))
     {
@@ -493,7 +544,8 @@ const EvenementsMonde &Monde::getEvenements() const
 }
 
 void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Camp camp,
-                            CouleurNote couleur, float delai, int groupe)
+                            CouleurNote couleur, float delai, int groupe,
+                            Vecteur2 acceleration, float minuteurExplosion)
 {
     if (indicesLibres.empty())
     {
@@ -504,8 +556,10 @@ void Monde::creerProjectile(Vecteur2 position, Vecteur2 vitesse, float rayon, Ca
 
     const Vecteur2 vitesseDeDepart = (delai > 0.0f) ? Vecteur2{0.0f, 0.0f} : vitesse;
 
-    projectiles[indice] = {position, vitesseDeDepart, rayon,   camp,  true,
-                           couleur,  delai,           vitesse, groupe};
+    projectiles[indice] = {
+        position,         vitesseDeDepart, rayon,   camp,   true,
+        couleur,          delai,           vitesse, groupe, acceleration,
+        minuteurExplosion};
 }
 
 void Monde::libererProjectile(int indice)

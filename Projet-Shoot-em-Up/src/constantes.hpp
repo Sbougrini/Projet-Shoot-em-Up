@@ -96,3 +96,16 @@ constexpr float ZONE_RAGE_Y_MAX = AIRE_Y + 260.0f;
 
 constexpr float TAILLE_TETE_BOSS = 96.0f;
 constexpr float TAILLE_TETE_ENNEMI = 48.0f;
+
+// Boss 2 phase 2
+constexpr float VITESSE_CASCADE = 260.0f;
+constexpr float GRAVITE_CASCADE = 300.0f;
+constexpr float AMPLITUDE_BALAYAGE = 50.0f * DEGRE;
+constexpr float VITESSE_BALAYAGE = 1.5f;
+
+// Boss 2 rage
+constexpr float VITESSE_FUSEE = 240.0f;
+constexpr float DELAI_EXPLOSION = 0.6f;
+constexpr int NOMBRE_ECLATS = 14;
+constexpr float VITESSE_ECLATS = 110.0f;
+constexpr float GRAVITE_ECLATS = 150.0f;

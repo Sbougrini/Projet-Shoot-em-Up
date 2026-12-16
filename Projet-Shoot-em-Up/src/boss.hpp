@@ -50,6 +50,10 @@ public:
     void tirerAnneauRage();
     bool peutTirerChamp() const;
     void tirerChamp();
+    bool peutTirerCascade() const;
+    void tirerCascade();
+    bool peutLancerFusee() const;
+    void lancerFusee();
     bool peutTirerGrappe() const;
     void tirerGrappe();
     bool peutPoserPointNote() const;
@@ -105,6 +109,8 @@ private:
     int groupeALancer = 0;
     bool reculDemande = false;
     bool lancementDemande = false;
+    float minuteurCascade = 0.0f;
+    float minuteurFusee = 0.0f;
 
     static constexpr int PV_BOSS = 300;
     static constexpr float RAYON_BOSS = 40.0f;
@@ -124,6 +130,10 @@ private:
     static constexpr float INTERVALLE_POINT_NOTE = 0.04f;
     static constexpr int NOMBRE_NOTES = 4;
     static constexpr float DUREE_RECUL_NOTE = 0.4f;
+    static constexpr float DUREE_CASCADE = 4.0f;
+    static constexpr float INTERVALLE_CASCADE = 0.08f;
+    static constexpr float INTERVALLE_FUSEE = 0.8f;
 
     void commencerAttaque();
+    bool pvSousLeQuart() const;
 };

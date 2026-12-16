@@ -48,6 +48,8 @@ void Boss::mettreAJour(float duree)
     minuteur += duree;
     minuteurChamp = std::max(0.0f, minuteurChamp - duree);
     minuteurGrappe = std::max(0.0f, minuteurGrappe - duree);
+    minuteurCascade = std::max(0.0f, minuteurCascade - duree);
+    minuteurFusee = std::max(0.0f, minuteurFusee - duree);
     switch (phase)
     {
     case PhaseBoss::Entree:
@@ -89,11 +91,19 @@ void Boss::mettreAJour(float duree)
             }
             break;
         case EtatAttaque::Salve:
-            if (phase == PhaseBoss::Phase2 && minuteur >= DUREE_GRILLE)
+            if (typeBoss == TypeBoss::Boss1 && phase == PhaseBoss::Phase2 &&
+                minuteur >= DUREE_GRILLE)
             {
                 etatAttaque = EtatAttaque::Repos;
                 angleTrou = nouvelAngleTrou();
                 anneauRageTire = false;
+                minuteur = 0.0f;
+            }
+            // Boss 2, phase 2 : la cascade dure DUREE_CASCADE
+            if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase2 &&
+                minuteur >= DUREE_CASCADE)
+            {
+                etatAttaque = EtatAttaque::Repos;
                 minuteur = 0.0f;
             }
             if (typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase1 &&
@@ -161,7 +171,10 @@ void Boss::mettreAJour(float duree)
         if (minuteur >= DUREE_TRANSITION)
         {
             phase = PhaseBoss::Phase2;
-            destinationRage = nouvelleDestinationRage();
+            if (typeBoss == TypeBoss::Boss1)
+            {
+                destinationRage = nouvelleDestinationRage();
+            }
             commencerAttaque();
         }
         break;
@@ -243,6 +256,28 @@ bool Boss::peutTirerChamp() const
 void Boss::tirerChamp()
 {
     minuteurChamp = INTERVALLE_CHAMP;
+}
+
+bool Boss::peutTirerCascade() const
+{
+    return typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase2 &&
+           etatAttaque == EtatAttaque::Salve && minuteurCascade <= 0;
+}
+
+void Boss::tirerCascade()
+{
+    minuteurCascade = INTERVALLE_CASCADE;
+}
+
+bool Boss::peutLancerFusee() const
+{
+    return typeBoss == TypeBoss::Boss2 && phase == PhaseBoss::Phase2 &&
+           etatAttaque == EtatAttaque::Salve && pvSousLeQuart() && minuteurFusee <= 0;
+}
+
+void Boss::lancerFusee()
+{
+    minuteurFusee = INTERVALLE_FUSEE;
 }
 
 bool Boss::peutTirerGrappe() const
@@ -372,7 +407,12 @@ float Boss::getMinuteur() const
 
 bool Boss::estEnRage() const
 {
-    return phase == PhaseBoss::Phase2 && pv <= pvMax / 4;
+    return typeBoss == TypeBoss::Boss1 && phase == PhaseBoss::Phase2 && pvSousLeQuart();
+}
+
+bool Boss::pvSousLeQuart() const
+{
+    return pv <= pvMax / 4;
 }
 
 Vecteur2 Boss::getDecalageGrille() const
@@ -397,7 +437,9 @@ void Boss::commencerAttaque()
     angleTrou = nouvelAngleTrou();
     decalageGrille = {auHasard(0, ESPACEMENT_GRILLE), auHasard(0, ESPACEMENT_GRILLE)};
     grappesTirees = 0;
-    minuteurGrappe = 0.0f;    
+    minuteurGrappe = 0.0f;
+    minuteurCascade = 0.0f;
+    minuteurFusee = 0.0f;
 
     // Remise à zéro de l'attaque "Note" (et un nouveau groupe pour sa première note)
     etapeNote = EtapeNote::Dessin;
