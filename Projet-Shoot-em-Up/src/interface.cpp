@@ -66,9 +66,9 @@ void dessinerHUD(SDL_Renderer *rendu, const Monde &monde, const Niveau &niveau,
 
     for (const Apparition &apparition : niveau.apparitions)
     {
-        if (apparition.distance > distanceFin)
+        if (niveau.distanceBoss > distanceFin)
         {
-            distanceFin = apparition.distance;
+            distanceFin = niveau.distanceBoss;
         }
     }
 
