@@ -95,6 +95,10 @@ int main(int, char **)
     SDL_SetTextureScaleMode(texBoss2Phase2, SDL_SCALEMODE_NEAREST);
     SDL_Texture *texEnnemiViseur = chargerImage(rendu, "ennemi_1.png");
     SDL_SetTextureScaleMode(texEnnemiViseur, SDL_SCALEMODE_LINEAR);
+    SDL_Texture *texEnnemiDroit = chargerImage(rendu, "ennemi_2.png");
+    SDL_Texture *texEnnemiOscillant = chargerImage(rendu, "ennemi_3.png");
+    SDL_SetTextureScaleMode(texEnnemiDroit, SDL_SCALEMODE_LINEAR);
+    SDL_SetTextureScaleMode(texEnnemiOscillant, SDL_SCALEMODE_LINEAR);
 
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
         texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
@@ -102,7 +106,8 @@ int main(int, char **)
         texNotesEnnemis == nullptr || texLaserGrille == nullptr ||
         texBoss1Phase1 == nullptr || texBoss1Phase2 == nullptr ||
         texBoss2Phase1 == nullptr || texBoss2Transition == nullptr ||
-        texBoss2Phase2 == nullptr || texEnnemiViseur == nullptr)
+        texBoss2Phase2 == nullptr || texEnnemiViseur == nullptr ||
+        texEnnemiDroit == nullptr || texEnnemiOscillant == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -120,6 +125,8 @@ int main(int, char **)
         SDL_DestroyTexture(texBoss2Transition);
         SDL_DestroyTexture(texBoss2Phase2);
         SDL_DestroyTexture(texEnnemiViseur);
+        SDL_DestroyTexture(texEnnemiDroit);
+        SDL_DestroyTexture(texEnnemiOscillant);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -127,9 +134,10 @@ int main(int, char **)
         return 1;
     }
 
-    const TexturesMonde textures{texJoueur,      texProjectileJoueur, texNotesEnnemis,
-                                 texLaserGrille, texBoss1Phase1,      texBoss1Phase2,
-                                 texBoss2Phase1, texBoss2Transition,  texBoss2Phase2, texEnnemiViseur};
+    const TexturesMonde textures{
+        texJoueur,      texProjectileJoueur, texNotesEnnemis, texLaserGrille,
+        texBoss1Phase1, texBoss1Phase2,      texBoss2Phase1,  texBoss2Transition,
+        texBoss2Phase2, texEnnemiViseur,     texEnnemiDroit,  texEnnemiOscillant};
 
     // Le décor : du plus loin (lent) au plus proche (rapide)
     constexpr float FACTEUR_FOND = 0.25f;
@@ -169,6 +177,8 @@ int main(int, char **)
         SDL_DestroyTexture(texBoss2Transition);
         SDL_DestroyTexture(texBoss2Phase2);
         SDL_DestroyTexture(texEnnemiViseur);
+        SDL_DestroyTexture(texEnnemiDroit);
+        SDL_DestroyTexture(texEnnemiOscillant);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -361,6 +371,8 @@ int main(int, char **)
     SDL_DestroyTexture(texBoss2Transition);
     SDL_DestroyTexture(texBoss2Phase2);
     SDL_DestroyTexture(texEnnemiViseur);
+    SDL_DestroyTexture(texEnnemiDroit);
+    SDL_DestroyTexture(texEnnemiOscillant);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

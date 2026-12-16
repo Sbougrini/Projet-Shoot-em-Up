@@ -14,6 +14,8 @@ struct TexturesMonde
     SDL_Texture *boss2Transition = nullptr;
     SDL_Texture *boss2Phase2 = nullptr;
     SDL_Texture *ennemiViseur = nullptr;
+    SDL_Texture *ennemiDroit = nullptr;
+    SDL_Texture *ennemiOscillant = nullptr;
 };
 
 void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde &textures);
