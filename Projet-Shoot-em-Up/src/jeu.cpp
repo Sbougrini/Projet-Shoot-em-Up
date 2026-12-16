@@ -82,7 +82,7 @@ void Jeu::gererTouche(SDL_Scancode touche)
         break;
     case Ecran::Victoire:
     case Ecran::Defaite:
-        if (touche == SDL_SCANCODE_RETURN)
+        if (touche == SDL_SCANCODE_ESCAPE)
         {
             choixMenu = 0;
             ecran = Ecran::Menu;          
