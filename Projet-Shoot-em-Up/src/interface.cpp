@@ -25,6 +25,19 @@ constexpr int NOMBRE_LIGNES_COMMANDES = 4;
 constexpr float Y_LIGNES_COMMANDES = 300.0f;
 constexpr float ESPACEMENT_COMMANDES = 32.0f;
 
+constexpr int NOMBRE_CREDITS = 8;
+constexpr float Y_TITRE_CREDITS = 60.0f;
+constexpr float Y_CREDITS = 140.0f;
+constexpr float ESPACEMENT_CREDITS = 52.0f;
+constexpr float DECALAGE_CONTENU_CREDITS = 14.0f; // le contenu juste sous sa rubrique
+constexpr float Y_AIDE_CREDITS = 660.0f;
+
+// Planche Miku_win_lose_.png : 4 cases de 64 x 92 (0-1 joie, 2-3 triste)
+constexpr float LARGEUR_CASE_MIKU = 64.0f;
+constexpr float HAUTEUR_CASE_MIKU = 92.0f;
+constexpr float ECHELLE_MIKU = 2.0f;
+constexpr Uint64 DUREE_IMAGE_MIKU = 400; // ms par image de l'animation
+
 // Barre de vie du boss, en haut de l'aire de jeu.
 // Fonction à part : le "return" ne sort que d'ici, pas de tout le HUD.
 void dessinerBarreBoss(SDL_Renderer *rendu, const Boss &boss)
@@ -233,4 +246,86 @@ void dessinerCommandes(SDL_Renderer *rendu, SDL_Texture *fond)
 
     // Aide
     ecrireCentre(rendu, "Echap : retour", centreX, Y_AIDE_MENU, 1.0f);
+}
+
+void dessinerCredits(SDL_Renderer *rendu, SDL_Texture *fond)
+{
+    SDL_RenderTexture(rendu, fond, nullptr, nullptr);
+
+    const float centreX = LARGEUR_FENETRE / 2.0f;
+
+    // Titre
+    SDL_SetRenderDrawColor(rendu, COULEUR_TITRE_MENU.r, COULEUR_TITRE_MENU.g,
+                           COULEUR_TITRE_MENU.b, COULEUR_TITRE_MENU.a);
+    ecrireCentre(rendu, "CREDITS", centreX, Y_TITRE_CREDITS, ECHELLE_TITRE);
+
+    // Rubriques et contenus : même indice = même crédit (SANS accents : debug text ASCII)
+    const char *const rubriques[NOMBRE_CREDITS] = {
+        "DEVELOPPEMENT", "PHOTOS DES VISAGES", "DECOUPAGE DES SPRITES",
+        "HATSUNE MIKU",  "PLANETES",           "FONDS",
+        "LASER",         "SONS ET VOIX"};
+    const char *const contenus[NOMBRE_CREDITS] = {
+        "Sami Bougrini et Astor",    "Rayan, Nathan, Andy, Gilio, Benjamin",
+        "Maxime (Miku et notes)",    "(c) Crypton Future Media, INC. - piapro.net",
+        "Helianthus Games",          "(c) SEGA / (c) Colorful Palette / (c) Crypton",
+        "arctusdracon (DeviantArt)", "crees avec Hatsune Miku V6 (VOCALOID)"};
+
+    for (int i = 0; i < NOMBRE_CREDITS; ++i)
+    {
+        const float y = Y_CREDITS + static_cast<float>(i) * ESPACEMENT_CREDITS;
+
+        // La rubrique, petite et en rose
+        SDL_SetRenderDrawColor(rendu, COULEUR_SELECTION_MENU.r, COULEUR_SELECTION_MENU.g,
+                               COULEUR_SELECTION_MENU.b, COULEUR_SELECTION_MENU.a);
+        ecrireCentre(rendu, rubriques[i], centreX, y, 1.0f);
+
+        // Le contenu, juste en dessous, plus grand
+        SDL_SetRenderDrawColor(rendu, COULEUR_TEXTE_MENU.r, COULEUR_TEXTE_MENU.g,
+                               COULEUR_TEXTE_MENU.b, COULEUR_TEXTE_MENU.a);
+        ecrireCentre(rendu, contenus[i], centreX, y + DECALAGE_CONTENU_CREDITS,
+                     ECHELLE_TEXTE);
+    }
+
+    // Aide, tout en bas (l'écran est plein)
+    ecrireCentre(rendu, "Echap : retour", centreX, Y_AIDE_CREDITS, 1.0f);
+}
+
+void dessinerFinDePartie(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *miku)
+{
+    // 1. Voile sombre sur toute la fenêtre : la partie figée reste visible dessous
+    const SDL_FRect voile{0.0f, 0.0f, static_cast<float>(LARGEUR_FENETRE),
+                          static_cast<float>(HAUTEUR_FENETRE)};
+    dessinerPanneau(rendu, voile, ALPHA_PANNEAU);
+
+    const bool victoire = (jeu.getEcran() == Ecran::Victoire);
+    const float centreX = AIRE_X + AIRE_LARGEUR / 2;
+    const float centreY = AIRE_Y + AIRE_HAUTEUR / 2;
+
+    // 2. Le titre : turquoise si victoire, rose si défaite
+    const SDL_Color couleurTitre = victoire ? COULEUR_TURQUOISE : COULEUR_SELECTION_MENU;
+    SDL_SetRenderDrawColor(rendu, couleurTitre.r, couleurTitre.g, couleurTitre.b,
+                           couleurTitre.a);
+    ecrireCentre(rendu, victoire ? "VICTOIRE !" : "PERDU", centreX, centreY - 200.0f,
+                 ECHELLE_TITRE);
+
+    // 3. Miku : alterne 2 images (joie : cases 0-1, triste : cases 2-3).
+    //    SDL_GetTicks = horloge réelle : l'animation tourne même si le jeu est figé
+    const Uint64 premiereCase = victoire ? 0 : 2;
+    const Uint64 caseActuelle = premiereCase + (SDL_GetTicks() / DUREE_IMAGE_MIKU) % 2;
+    const SDL_FRect source{static_cast<float>(caseActuelle) * LARGEUR_CASE_MIKU, 0.0f,
+                           LARGEUR_CASE_MIKU, HAUTEUR_CASE_MIKU};
+    const float largeurMiku = LARGEUR_CASE_MIKU * ECHELLE_MIKU;
+    const float hauteurMiku = HAUTEUR_CASE_MIKU * ECHELLE_MIKU;
+    const SDL_FRect destination{centreX - largeurMiku / 2, centreY - 150.0f, largeurMiku,
+                                hauteurMiku};
+    SDL_RenderTexture(rendu, miku, &source, &destination);
+
+    // 4. Le score final, sous Miku
+    SDL_SetRenderDrawColor(rendu, COULEUR_BLANC.r, COULEUR_BLANC.g, COULEUR_BLANC.b,
+                           COULEUR_BLANC.a);
+    ecrireCentre(rendu, "Score : " + std::to_string(jeu.getScoreFinal()), centreX,
+                 centreY + 60.0f, ECHELLE_TEXTE);
+
+    // 5. L'aide
+    ecrireCentre(rendu, "Entree : menu", centreX, centreY + 120.0f, 1.0f);
 }

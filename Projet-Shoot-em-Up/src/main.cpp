@@ -105,6 +105,8 @@ int main(int, char **)
     SDL_SetTextureColorMod(texFondJeu, static_cast<Uint8>(FOND_JEU_R),
                            static_cast<Uint8>(FOND_JEU_G),
                            static_cast<Uint8>(FOND_JEU_B));
+    SDL_Texture *texMiku = chargerImage(rendu, "Miku_win_lose_.png");
+    SDL_SetTextureScaleMode(texMiku, SDL_SCALEMODE_NEAREST);
 
     if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
         texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
@@ -114,7 +116,7 @@ int main(int, char **)
         texBoss2Phase1 == nullptr || texBoss2Transition == nullptr ||
         texBoss2Phase2 == nullptr || texEnnemiViseur == nullptr ||
         texEnnemiDroit == nullptr || texEnnemiOscillant == nullptr ||
-        texFondMenu == nullptr || texFondJeu == nullptr)
+        texFondMenu == nullptr || texFondJeu == nullptr || texMiku == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -136,6 +138,7 @@ int main(int, char **)
         SDL_DestroyTexture(texEnnemiOscillant);
         SDL_DestroyTexture(texFondMenu);
         SDL_DestroyTexture(texFondJeu);
+        SDL_DestroyTexture(texMiku);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -190,6 +193,8 @@ int main(int, char **)
         SDL_DestroyTexture(texEnnemiOscillant);
         SDL_DestroyTexture(texFondMenu);
         SDL_DestroyTexture(texFondJeu);
+        SDL_DestroyTexture(texMiku);
+
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -358,8 +363,7 @@ int main(int, char **)
         }
         else if (ecran == Ecran::Credits)
         {
-            // EN ATTENDANT dessinerCredits : le fond du menu seul
-            SDL_RenderTexture(rendu, texFondMenu, nullptr, nullptr);
+            dessinerCredits(rendu, texFondMenu);
         }
         else
         {
@@ -419,25 +423,7 @@ int main(int, char **)
             }
             else if (ecran == Ecran::Victoire || ecran == Ecran::Defaite)
             {
-                // PROVISOIRE (en attendant dessinerFinDePartie) : texte au centre de
-                // l'aire, 8 px par lettre
-                const std::string titre =
-                    (ecran == Ecran::Victoire) ? "VICTOIRE !" : "PERDU";
-                const std::string score =
-                    "Score : " + std::to_string(jeu.getScoreFinal());
-                const std::string aide = "Entree : menu";
-                const float centreX = AIRE_X + AIRE_LARGEUR / 2;
-                const float centreY = AIRE_Y + AIRE_HAUTEUR / 2;
-                SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-                SDL_RenderDebugText(rendu,
-                                    centreX - static_cast<float>(titre.size()) * 8.0f / 2,
-                                    centreY - 16.0f, titre.c_str());
-                SDL_RenderDebugText(rendu,
-                                    centreX - static_cast<float>(score.size()) * 8.0f / 2,
-                                    centreY, score.c_str());
-                SDL_RenderDebugText(rendu,
-                                    centreX - static_cast<float>(aide.size()) * 8.0f / 2,
-                                    centreY + 24.0f, aide.c_str());
+                dessinerFinDePartie(rendu, jeu, texMiku);
             }
         }
 
@@ -463,6 +449,7 @@ int main(int, char **)
     SDL_DestroyTexture(texEnnemiOscillant);
     SDL_DestroyTexture(texFondMenu);
     SDL_DestroyTexture(texFondJeu);
+    SDL_DestroyTexture(texMiku);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

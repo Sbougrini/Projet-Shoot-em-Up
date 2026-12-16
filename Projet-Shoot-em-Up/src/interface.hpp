@@ -13,3 +13,7 @@ void dessinerMenu(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *fond);
 void dessinerPause(SDL_Renderer *rendu, const Jeu &jeu);
 
 void dessinerCommandes(SDL_Renderer *rendu, SDL_Texture *fond);
+
+void dessinerCredits(SDL_Renderer *rendu, SDL_Texture *fond);
+
+void dessinerFinDePartie(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *miku);
