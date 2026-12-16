@@ -15,8 +15,6 @@
 #include <cstdlib>
 #include <string>
 
-// EN ATTENDANT ASTOR
-// ================================================================================
 // Charge un PNG rangé dans le dossier "assets" à côté de l'exécutable.
 // Renvoie la texture, ou nullptr si le chargement a échoué.
 SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
@@ -40,6 +38,27 @@ SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
         SDL_Log("Impossible de charger %s : %s", chemin.c_str(), SDL_GetError());
     }
     return image;
+}
+
+// Fichiers des niveaux, dans l'ordre de la campagne
+constexpr const char *FICHIERS_NIVEAUX[2] = {"niveau1.txt", "niveau2.txt"};
+
+// Chargement d'un niveau par son numéro (1 ou 2)
+bool chargerNiveauNumero(int numero, Niveau &niveau, Declencheur &declencheur,
+                         SDL_Window *fenetre)
+{
+    try
+    {
+        niveau = chargerNiveau(FICHIERS_NIVEAUX[numero - 1]);
+    }
+    catch (const std::exception &e)
+    {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Erreur de chargement du niveau",
+                                 e.what(), fenetre);
+        return false;
+    }
+    declencheur.charger(niveau.apparitions);
+    return true;
 }
 
 int main(int, char **)
@@ -69,10 +88,9 @@ int main(int, char **)
 
     const SDL_FRect aireDeJeu{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
 
-    // Les textures du décor (PROVISOIRE : chargées ici en attendant ressources)
+    // Textures
     SDL_Texture *texFond = chargerImage(rendu, "fond.png");
     SDL_Texture *texBrume = chargerImage(rendu, "brume.png");
-    SDL_Texture *texParticules = chargerImage(rendu, "particules.png");
     SDL_Texture *texBrouillardHaut = chargerImage(rendu, "brouillard_haut.png");
     SDL_Texture *texBrouillardBas = chargerImage(rendu, "brouillard_bas.png");
     SDL_Texture *texJoueur = chargerImage(rendu, "joueur.png");
@@ -108,20 +126,19 @@ int main(int, char **)
     SDL_Texture *texMiku = chargerImage(rendu, "Miku_win_lose_.png");
     SDL_SetTextureScaleMode(texMiku, SDL_SCALEMODE_NEAREST);
 
-    if (texFond == nullptr || texBrume == nullptr || texParticules == nullptr ||
-        texBrouillardHaut == nullptr || texBrouillardBas == nullptr ||
-        texJoueur == nullptr || texProjectileJoueur == nullptr ||
-        texNotesEnnemis == nullptr || texLaserGrille == nullptr ||
-        texBoss1Phase1 == nullptr || texBoss1Phase2 == nullptr ||
-        texBoss2Phase1 == nullptr || texBoss2Transition == nullptr ||
-        texBoss2Phase2 == nullptr || texEnnemiViseur == nullptr ||
-        texEnnemiDroit == nullptr || texEnnemiOscillant == nullptr ||
-        texFondMenu == nullptr || texFondJeu == nullptr || texMiku == nullptr)
+    if (texFond == nullptr || texBrume == nullptr || texBrouillardHaut == nullptr ||
+        texBrouillardBas == nullptr || texJoueur == nullptr ||
+        texProjectileJoueur == nullptr || texNotesEnnemis == nullptr ||
+        texLaserGrille == nullptr || texBoss1Phase1 == nullptr ||
+        texBoss1Phase2 == nullptr || texBoss2Phase1 == nullptr ||
+        texBoss2Transition == nullptr || texBoss2Phase2 == nullptr ||
+        texEnnemiViseur == nullptr || texEnnemiDroit == nullptr ||
+        texEnnemiOscillant == nullptr || texFondMenu == nullptr ||
+        texFondJeu == nullptr || texMiku == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
         SDL_DestroyTexture(texBrume);
-        SDL_DestroyTexture(texParticules);
         SDL_DestroyTexture(texBrouillardHaut);
         SDL_DestroyTexture(texBrouillardBas);
         SDL_DestroyTexture(texJoueur);
@@ -154,7 +171,6 @@ int main(int, char **)
     // Le décor : du plus loin (lent) au plus proche (rapide)
     constexpr float FACTEUR_FOND = 0.25f;
     constexpr float FACTEUR_BRUME = 0.6f;
-    constexpr float FACTEUR_PARTICULES = 1.0f;
     Parallaxe parallaxe;
     parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
     parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
@@ -168,7 +184,7 @@ int main(int, char **)
 
     try
     {
-        niveau = chargerNiveau("niveau1.txt");
+        niveau = chargerNiveau(FICHIERS_NIVEAUX[0]);
     }
     catch (const std::exception &e)
     {
@@ -176,7 +192,6 @@ int main(int, char **)
                                  e.what(), fenetre);
         SDL_DestroyTexture(texFond);
         SDL_DestroyTexture(texBrume);
-        SDL_DestroyTexture(texParticules);
         SDL_DestroyTexture(texBrouillardHaut);
         SDL_DestroyTexture(texBrouillardBas);
         SDL_DestroyTexture(texJoueur);
@@ -205,17 +220,17 @@ int main(int, char **)
     // Les écrans (menu, pause, fin de partie...) : machine à états de Jeu
     Jeu jeu;
 
-    // Enchaînement des boss dans le niveau : 0 = pas encore de boss, 1 = boss 1, 2 = boss
-    // 2
-    constexpr float DELAI_BOSS_SUIVANT = 3.0f; // pause entre les deux boss
-    int numeroBoss = 0;
-    float minuteurBossSuivant = 0.0f;
+    // Progression dans la campagne
+    int numeroNiveau = 1;
+    bool bossApparu = false;
 
     Declencheur declencheur;
     declencheur.charger(niveau.apparitions);
 
     float reserve = 0.0f;
     Uint64 precedent = SDL_GetTicksNS();
+
+    bool afficherDebug = false;
 
     bool enCours = true;
     while (enCours)
@@ -233,24 +248,10 @@ int main(int, char **)
                 // selon l'écran (Échap = pause en jeu, retour dans les sous-menus...)
                 jeu.gererTouche(evenement.key.scancode);
 
-                // TOUCHES DE TEST (seulement pendant le jeu) : à retirer au nettoyage
-                if (jeu.getEcran() == Ecran::Jeu)
+                // Debug
+                if (evenement.key.scancode == SDL_SCANCODE_F1)
                 {
-                    // E = un ennemi au hasard
-                    if (evenement.key.scancode == SDL_SCANCODE_E)
-                    {
-                        monde.faireApparaitre(static_cast<TypeEnnemi>(std::rand() % 3),
-                                              std::rand() % NOMBRE_ENTREES);
-                    }
-                    // B = boss 1, V = boss 2 (contournent numeroBoss : pas de victoire)
-                    if (evenement.key.scancode == SDL_SCANCODE_B)
-                    {
-                        monde.faireApparaitreBoss(TypeBoss::Boss1);
-                    }
-                    if (evenement.key.scancode == SDL_SCANCODE_V)
-                    {
-                        monde.faireApparaitreBoss(TypeBoss::Boss2);
-                    }
+                    afficherDebug = !afficherDebug;
                 }
             }
         }
@@ -262,13 +263,13 @@ int main(int, char **)
         if (!enCours)
             break;
 
-        // "Jouer" choisi dans le menu : partie neuve (remplace l'ancienne touche R)
+        // "Jouer" choisi dans le menu : partie neuve
         if (jeu.nouvellePartieDemandee())
         {
-            monde = Monde{}; // monde neuf : joueur, score, ennemis, pool, boss
-            declencheur.charger(niveau.apparitions); // les apparitions repartent de 0
-            numeroBoss = 0;
-            minuteurBossSuivant = 0.0f;
+            monde = Monde{};
+            numeroNiveau = 1;
+            bossApparu = false;
+            chargerNiveauNumero(numeroNiveau, niveau, declencheur, fenetre);
             jeu.partieLancee();
         }
 
@@ -292,24 +293,13 @@ int main(int, char **)
             {
                 declencheur.mettreAJour(PAS_FIXE, niveau.vitesse, monde);
 
-                // Boss 1 : quand la distance du niveau est atteinte
-                if (numeroBoss == 0 && niveau.distanceBoss >= 0.0f &&
+                // Boss du niveau
+                if (!bossApparu && niveau.distanceBoss >= 0.0f &&
                     declencheur.getDistance() >= niveau.distanceBoss)
                 {
-                    monde.faireApparaitreBoss(TypeBoss::Boss1);
-                    numeroBoss = 1;
-                }
-
-                // Boss 2 : quelques secondes après la mort du boss 1
-                const Boss &boss = monde.getBoss();
-                if (numeroBoss == 1 && boss.estDetruit())
-                {
-                    minuteurBossSuivant += PAS_FIXE;
-                    if (minuteurBossSuivant >= DELAI_BOSS_SUIVANT)
-                    {
-                        monde.faireApparaitreBoss(TypeBoss::Boss2);
-                        numeroBoss = 2;
-                    }
+                    monde.faireApparaitreBoss(numeroNiveau == 1 ? TypeBoss::Boss1
+                                                                : TypeBoss::Boss2);
+                    bossApparu = true;
                 }
 
                 monde.mettreAJour(PAS_FIXE, entrees);
@@ -335,14 +325,30 @@ int main(int, char **)
                 parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
                 champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
 
-                // Fin de partie : on change d'écran, donc le monde se fige tout seul
+                // Fin de partie, ou passage au niveau suivant
                 if (monde.estPerdu())
                 {
                     jeu.finDePartie(false, monde.getScore());
                 }
-                else if (numeroBoss == 2 && monde.getBoss().estDetruit())
+                else if (bossApparu && monde.getBoss().estDetruit())
                 {
-                    jeu.finDePartie(true, monde.getScore());
+                    if (numeroNiveau == 1)
+                    {
+                        // Niveau suivant (PROVISOIRE : instantané, en attendant la
+                        // cinématique)
+                        monde.preparerNiveauSuivant();
+                        numeroNiveau = 2;
+                        bossApparu = false;
+                        if (!chargerNiveauNumero(numeroNiveau, niveau, declencheur,
+                                                 fenetre))
+                        {
+                            enCours = false;
+                        }
+                    }
+                    else
+                    {
+                        jeu.finDePartie(true, monde.getScore());
+                    }
                 }
             }
             // Toujours consommer la réserve, sinon cette boucle ne finit jamais
@@ -394,28 +400,33 @@ int main(int, char **)
             SDL_RenderRect(rendu, &aireDeJeu);
             dessinerHUD(rendu, monde, niveau, declencheur);
 
-            const std::string texteProjectiles =
-                "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
+            // Debug
+            if (afficherDebug)
+            {
+                const std::string texteProjectiles =
+                    "Projectiles : " + std::to_string(monde.nombreDeProjectilesActifs());
 
-            SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 100, texteProjectiles.c_str());
+                SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+                SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 100, texteProjectiles.c_str());
 
-            const std::string texteDistance =
-                "Distance : " +
-                std::to_string(static_cast<int>(declencheur.getDistance()));
-            const std::string texteEnnemis =
-                "Ennemis : " + std::to_string(monde.getEnnemis().size());
-            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 116, texteDistance.c_str());
-            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 132, texteEnnemis.c_str());
+                const std::string texteDistance =
+                    "Distance : " +
+                    std::to_string(static_cast<int>(declencheur.getDistance()));
+                const std::string texteEnnemis =
+                    "Ennemis : " + std::to_string(monde.getEnnemis().size());
+                SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 116, texteDistance.c_str());
+                SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 132, texteEnnemis.c_str());
 
-            // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du
-            // niveau
-            const float distanceProchaine = declencheur.getDistanceProchaine();
-            const std::string texteProchaine =
-                distanceProchaine >= 0.0f
-                    ? "Prochaine : " + std::to_string(static_cast<int>(distanceProchaine))
-                    : "Prochaine : aucune";
-            SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
+                // Debug (CDC) : la prochaine apparition prévue, ou "aucune" à la fin du
+                // niveau
+                const float distanceProchaine = declencheur.getDistanceProchaine();
+                const std::string texteProchaine =
+                    distanceProchaine >= 0.0f
+                        ? "Prochaine : " +
+                              std::to_string(static_cast<int>(distanceProchaine))
+                        : "Prochaine : aucune";
+                SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
+            }
 
             if (ecran == Ecran::Pause)
             {
@@ -432,7 +443,6 @@ int main(int, char **)
     }
     SDL_DestroyTexture(texFond);
     SDL_DestroyTexture(texBrume);
-    SDL_DestroyTexture(texParticules);
     SDL_DestroyTexture(texBrouillardHaut);
     SDL_DestroyTexture(texBrouillardBas);
     SDL_DestroyTexture(texJoueur);

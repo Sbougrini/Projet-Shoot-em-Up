@@ -1,4 +1,5 @@
 #include "monde.hpp"
+#include "outils.hpp"
 #include "constantes.hpp"
 #include <array>
 #include <cassert>
@@ -46,12 +47,6 @@ bool toucheGrille(Vecteur2 position, float rayon, Vecteur2 decalage)
     }
 
     return false;
-}
-
-float auHasard(float min, float max)
-{
-    const float t = static_cast<float>(std::rand()) / RAND_MAX;
-    return min + (max - min) * t;
 }
 
 struct PointEntree
@@ -160,23 +155,17 @@ void Monde::mettreAJour(float duree, const Entrees &entrees)
     {
         if (boss.getType() == TypeBoss::Boss1)
         {
-            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_1,
-                             VITESSE_BALLES_BOSS_1, boss.getAngleTrou(),
-                             LARGEUR_TROU_BOSS_1, CouleurNote::Turquoise);
-        }
-        // NETTOYAGE
-        else
-        {
-            tirerEventail(boss.getPosition(), boss.getAngleTrou(), NOMBRE_BALLES_GRAPPE,
-                          ECART_GRAPPE, VITESSE_GRAPPE, CouleurNote::Orange);
+            tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_PHASE_1,
+                             VITESSE_BALLES_PHASE_1, boss.getAngleTrou(),
+                             LARGEUR_TROU_PHASE_1, CouleurNote::Turquoise);
         }
         boss.tirer();
     }
 
     if (boss.peutTirerAnneauRage())
     {
-        tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_BOSS_2, VITESSE_BALLES_BOSS_2,
-                         boss.getAngleTrou(), LARGEUR_TROU_BOSS_2,
+        tirerAnneauTroue(boss.getPosition(), NOMBRE_BALLES_PHASE_2, VITESSE_BALLES_PHASE_2,
+                         boss.getAngleTrou(), LARGEUR_TROU_PHASE_2,
                          CouleurNote::Turquoise);
         boss.tirerAnneauRage();
     }
@@ -535,7 +524,7 @@ int Monde::getScore() const
 
 int Monde::nombreDeProjectilesActifs() const
 {
-    return TAILLE_POOL_PROJECTILES - indicesLibres.size();
+    return TAILLE_POOL_PROJECTILES - static_cast<int>(indicesLibres.size());
 }
 
 const EvenementsMonde &Monde::getEvenements() const

@@ -1,16 +1,11 @@
 #include "boss.hpp"
+#include "outils.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
 namespace
 {
-
-float auHasard(float min, float max)
-{
-    const float t = static_cast<float>(std::rand()) / RAND_MAX;
-    return min + (max - min) * t;
-}
 
 float nouvelAngleTrou()
 {

@@ -1,12 +1,11 @@
-# Niveau 1 · La Rue de l'espace
+# Niveau 1 · La Rue : decouverte des trois types d'ennemis, puis le boss 1
 
-TITRE La Rue de l'espace
+TITRE La Rue
 VITESSE 120
 FIN boss
 
-# Echauffement
-
 # type      distance   entree
+#  Vague 1
 ENNEMI droit       400      3
 ENNEMI droit       400      4
 ENNEMI droit      1000      2
@@ -27,30 +26,5 @@ ENNEMI droit      4000      4
 ENNEMI oscillant  4400      0
 ENNEMI oscillant  4400      7
 
-# Vague 3
-ENNEMI viseur     5000      2
-ENNEMI viseur     5000      5
-ENNEMI droit      5200      1
-ENNEMI droit      5200      6
-ENNEMI oscillant  5800      3
-ENNEMI oscillant  5800      4
-ENNEMI viseur     6200      0
-ENNEMI viseur     6200      7
-ENNEMI droit      6800      2
-ENNEMI droit      6800      5
-ENNEMI viseur     6800      1
-
-# Vague 4
-ENNEMI droit      7600      3
-ENNEMI droit      7600      4
-ENNEMI oscillant  7600      6
-ENNEMI viseur     7800      0
-ENNEMI viseur     7800      7
-ENNEMI oscillant  8200      1
-ENNEMI droit      8200      2
-ENNEMI droit      8200      5
-ENNEMI viseur     8800      3
-ENNEMI viseur     8800      4
-
-# Enchainements des boss
-BOSS 10200
+# Boss 1
+BOSS 5800

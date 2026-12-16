@@ -123,7 +123,6 @@ private:
     static constexpr float DUREE_REPOS_RAGE = 2.0f;
     static constexpr float VITESSE_RAGE = 150.0f;
     static constexpr float DUREE_CHAMP = 4.0f;
-    static constexpr float DUREE_DESSIN_NOTE = 2.0f;
     static constexpr float INTERVALLE_CHAMP = 0.15f;
     static constexpr int NOMBRE_GRAPPES = 4;
     static constexpr float INTERVALLE_GRAPPES = 0.5f;

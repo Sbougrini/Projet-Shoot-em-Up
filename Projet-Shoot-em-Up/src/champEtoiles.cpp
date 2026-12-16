@@ -1,19 +1,10 @@
 #include "champEtoiles.hpp"
+#include "outils.hpp"
 #include "constantes.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
-namespace
-{
-
-float auHasard(float min, float max)
-{
-    const float t = static_cast<float>(std::rand()) / RAND_MAX;
-    return min + (max - min) * t;
-}
-
-} // namespace
 
 void ChampEtoiles::initialiser(int nombre)
 {

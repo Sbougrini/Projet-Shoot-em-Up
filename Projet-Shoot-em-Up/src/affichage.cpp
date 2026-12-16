@@ -162,11 +162,11 @@ void dessinerMonde(SDL_Renderer *rendu, const Monde &monde, const TexturesMonde 
 
             const bool enPhase2 = boss.getPhase() == PhaseBoss::Phase2;
             const int nombrePoints =
-                enPhase2 ? NOMBRE_BALLES_BOSS_2 : NOMBRE_BALLES_BOSS_1;
+                enPhase2 ? NOMBRE_BALLES_PHASE_2 : NOMBRE_BALLES_PHASE_1;
             const float largeurTrou =
                 (boss.getType() == TypeBoss::Boss2)
                     ? 0.0f
-                    : (enPhase2 ? LARGEUR_TROU_BOSS_2 : LARGEUR_TROU_BOSS_1);
+                    : (enPhase2 ? LARGEUR_TROU_PHASE_2 : LARGEUR_TROU_PHASE_1);
 
             SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(rendu, 255, 255, 255, 120);

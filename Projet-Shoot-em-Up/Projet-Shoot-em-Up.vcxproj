@@ -186,6 +186,7 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     <ClInclude Include="src\joueur.hpp" />
     <ClInclude Include="src\monde.hpp" />
     <ClInclude Include="src\niveau.hpp" />
+    <ClInclude Include="src\outils.hpp" />
     <ClInclude Include="src\parallaxe.hpp" />
     <ClInclude Include="src\projectile.hpp" />
     <ClInclude Include="src\ressources.hpp" />

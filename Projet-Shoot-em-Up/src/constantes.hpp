@@ -83,13 +83,13 @@ constexpr float DISTANCE_NOTE = 120.0f;
 constexpr float VITESSE_RECUL_NOTE = 40.0f;
 constexpr float VITESSE_LANCEMENT_NOTE = 260.0f;
 // Phase 1
-constexpr int NOMBRE_BALLES_BOSS_1 = 36;
-constexpr float VITESSE_BALLES_BOSS_1 = 160.0f;
-constexpr float LARGEUR_TROU_BOSS_1 = 40 * DEGRE;
+constexpr int NOMBRE_BALLES_PHASE_1 = 36;
+constexpr float VITESSE_BALLES_PHASE_1 = 160.0f;
+constexpr float LARGEUR_TROU_PHASE_1 = 40 * DEGRE;
 // Phase 2
-constexpr int NOMBRE_BALLES_BOSS_2 = 48;
-constexpr float VITESSE_BALLES_BOSS_2 = 220.0f;
-constexpr float LARGEUR_TROU_BOSS_2 = 30 * DEGRE;
+constexpr int NOMBRE_BALLES_PHASE_2 = 48;
+constexpr float VITESSE_BALLES_PHASE_2 = 220.0f;
+constexpr float LARGEUR_TROU_PHASE_2 = 30 * DEGRE;
 constexpr float ESPACEMENT_GRILLE = 60.0f;
 constexpr float EPAISSEUR_GRILLE = 6.0f;
 
