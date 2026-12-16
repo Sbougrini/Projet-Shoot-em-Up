@@ -90,3 +90,4 @@ void dessinerHUD(SDL_Renderer *rendu, const Monde &monde, const Niveau &niveau,
     SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
     SDL_RenderRect(rendu, &cadre);
 }
+

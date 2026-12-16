@@ -338,12 +338,6 @@ int main(int, char **)
                 : "Prochaine : aucune";
         SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 148, texteProchaine.c_str());
 
-        // PROVISOIRE : PV du boss (en attendant sa barre dans le HUD)
-        const Boss &bossDebug = monde.getBoss();
-        const std::string texteBoss = "Boss : " + std::to_string(bossDebug.getPv()) +
-                                      " / " + std::to_string(bossDebug.getPvMax());
-        SDL_RenderDebugText(rendu, HUD_X, AIRE_Y + 164, texteBoss.c_str());
-
         // PROVISOIRE : message de défaite au centre de l'aire (8 px par lettre)
         if (monde.estPerdu())
         {
