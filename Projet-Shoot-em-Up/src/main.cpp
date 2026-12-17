@@ -8,6 +8,7 @@
 #include "monde.hpp"
 #include "niveau.hpp"
 #include "parallaxe.hpp"
+#include "transition.hpp"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -125,6 +126,14 @@ int main(int, char **)
                            static_cast<Uint8>(FOND_JEU_B));
     SDL_Texture *texMiku = chargerImage(rendu, "Miku_win_lose_.png");
     SDL_SetTextureScaleMode(texMiku, SDL_SCALEMODE_NEAREST);
+    SDL_Texture *texTrouNoir = chargerImage(rendu, "trou_noir.png");
+    SDL_SetTextureScaleMode(texTrouNoir, SDL_SCALEMODE_NEAREST);
+    SDL_Texture *texProjecteurs = chargerImage(rendu, "projecteurs.png");
+    SDL_SetTextureScaleMode(texProjecteurs, SDL_SCALEMODE_NEAREST);
+    SDL_Texture *texScene = chargerImage(rendu, "scene.png");
+    SDL_SetTextureScaleMode(texScene, SDL_SCALEMODE_NEAREST);
+    SDL_Texture *texSceneBoss = chargerImage(rendu, "scene_boss.png");
+    SDL_SetTextureScaleMode(texSceneBoss, SDL_SCALEMODE_NEAREST);
 
     if (texFond == nullptr || texBrume == nullptr || texBrouillardHaut == nullptr ||
         texBrouillardBas == nullptr || texJoueur == nullptr ||
@@ -134,7 +143,9 @@ int main(int, char **)
         texBoss2Transition == nullptr || texBoss2Phase2 == nullptr ||
         texEnnemiViseur == nullptr || texEnnemiDroit == nullptr ||
         texEnnemiOscillant == nullptr || texFondMenu == nullptr ||
-        texFondJeu == nullptr || texMiku == nullptr)
+        texFondJeu == nullptr || texMiku == nullptr || texTrouNoir == nullptr ||
+        texProjecteurs == nullptr || texScene == nullptr ||
+        texSceneBoss == nullptr)
     {
         // SDL_DestroyTexture(nullptr) ne fait rien : on peut tout détruire sans vérifier
         SDL_DestroyTexture(texFond);
@@ -156,6 +167,10 @@ int main(int, char **)
         SDL_DestroyTexture(texFondMenu);
         SDL_DestroyTexture(texFondJeu);
         SDL_DestroyTexture(texMiku);
+        SDL_DestroyTexture(texTrouNoir);
+        SDL_DestroyTexture(texProjecteurs);
+        SDL_DestroyTexture(texScene);
+        SDL_DestroyTexture(texSceneBoss);
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         audio.liberer();
@@ -174,6 +189,10 @@ int main(int, char **)
     Parallaxe parallaxe;
     parallaxe.ajouterCalque(texFond, FACTEUR_FOND);
     parallaxe.ajouterCalque(texBrume, FACTEUR_BRUME);
+
+    // La salle de concert du niveau 2
+    Parallaxe parallaxeScene;
+    parallaxeScene.ajouterCalque(texScene, 1.0f);
 
     ChampEtoiles champEtoiles;
     champEtoiles.initialiser(NOMBRE_ETOILES);
@@ -209,6 +228,10 @@ int main(int, char **)
         SDL_DestroyTexture(texFondMenu);
         SDL_DestroyTexture(texFondJeu);
         SDL_DestroyTexture(texMiku);
+        SDL_DestroyTexture(texTrouNoir);
+        SDL_DestroyTexture(texProjecteurs);
+        SDL_DestroyTexture(texScene);
+        SDL_DestroyTexture(texSceneBoss);
 
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
@@ -223,6 +246,11 @@ int main(int, char **)
     // Progression dans la campagne
     int numeroNiveau = 1;
     bool bossApparu = false;
+
+    // Scène du boss 2 : arrive par le haut puis reste fixe
+    bool sceneBossActive = false;
+    float decalageSceneBoss = -AIRE_HAUTEUR;
+    Transition transition;
 
     Declencheur declencheur;
     declencheur.charger(niveau.apparitions);
@@ -269,6 +297,7 @@ int main(int, char **)
             monde = Monde{};
             numeroNiveau = 1;
             bossApparu = false;
+            sceneBossActive = false;
             chargerNiveauNumero(numeroNiveau, niveau, declencheur, fenetre);
             jeu.partieLancee();
         }
@@ -300,6 +329,19 @@ int main(int, char **)
                     monde.faireApparaitreBoss(numeroNiveau == 1 ? TypeBoss::Boss1
                                                                 : TypeBoss::Boss2);
                     bossApparu = true;
+                    if (numeroNiveau == 2)
+                    {
+                        sceneBossActive = true;
+                        decalageSceneBoss = -AIRE_HAUTEUR;
+                    }
+                }
+
+                // Le décor défile jusqu'à ce que la scène du boss soit en place
+                const bool decorDefile = !sceneBossActive || decalageSceneBoss < 0.0f;
+                if (sceneBossActive)
+                {
+                    decalageSceneBoss =
+                        std::min(0.0f, decalageSceneBoss + niveau.vitesse * PAS_FIXE);
                 }
 
                 monde.mettreAJour(PAS_FIXE, entrees);
@@ -322,8 +364,12 @@ int main(int, char **)
                     audio.jouer(Son::Touche);
                 }
 
-                parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
-                champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
+                if (decorDefile)
+                {
+                    parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
+                    parallaxeScene.mettreAJour(PAS_FIXE, niveau.vitesse);
+                    champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
+                }
 
                 // Fin de partie, ou passage au niveau suivant
                 if (monde.estPerdu())
@@ -334,21 +380,37 @@ int main(int, char **)
                 {
                     if (numeroNiveau == 1)
                     {
-                        // Niveau suivant (PROVISOIRE : instantané, en attendant la
-                        // cinématique)
+                        // Cinématique vers le niveau 2
+                        const Vecteur2 positionMiku = monde.getJoueur().getPosition();
                         monde.preparerNiveauSuivant();
-                        numeroNiveau = 2;
-                        bossApparu = false;
-                        if (!chargerNiveauNumero(numeroNiveau, niveau, declencheur,
-                                                 fenetre))
-                        {
-                            enCours = false;
-                        }
+                        transition.demarrer(positionMiku, monde.getJoueur().getPosition());
+                        jeu.demarrerTransition();
                     }
                     else
                     {
                         jeu.finDePartie(true, monde.getScore());
                     }
+                }
+            }
+            // Cinématique entre les niveaux
+            else if (jeu.getEcran() == Ecran::Transition)
+            {
+                transition.mettreAJour(PAS_FIXE);
+                if (transition.decorDefile())
+                {
+                    parallaxe.mettreAJour(PAS_FIXE, niveau.vitesse);
+                    parallaxeScene.mettreAJour(PAS_FIXE, niveau.vitesse);
+                    champEtoiles.mettreAJour(PAS_FIXE, niveau.vitesse);
+                }
+                if (transition.estFinie())
+                {
+                    numeroNiveau = 2;
+                    bossApparu = false;
+                    if (!chargerNiveauNumero(numeroNiveau, niveau, declencheur, fenetre))
+                    {
+                        enCours = false;
+                    }
+                    jeu.finirTransition();
                 }
             }
             // Toujours consommer la réserve, sinon cette boucle ne finit jamais
@@ -382,20 +444,50 @@ int main(int, char **)
             SDL_SetRenderDrawColor(rendu, 12, 12, 24, 255);
             SDL_RenderFillRect(rendu, &aireDeJeu);
 
-            // 3. Le contenu de l'aire (comme avant)
-            SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
-            parallaxe.dessiner(rendu);
-            champEtoiles.dessiner(rendu);
+            // 3. Le décor de l'aire : l'espace au niveau 1, la scène au niveau 2
+            const bool surScene = (ecran == Ecran::Transition) ? transition.estSurScene()
+                                                                : numeroNiveau == 2;
+            if (surScene)
+            {
+                parallaxeScene.dessiner(rendu);
 
-            const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR,
-                                           HAUTEUR_BROUILLARD};
-            const SDL_FRect brouillardBas{AIRE_X,
-                                          AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
-                                          AIRE_LARGEUR, HAUTEUR_BROUILLARD};
-            SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
-            SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
+                // Scène du boss, par-dessus
+                if (sceneBossActive)
+                {
+                    const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
+                                        static_cast<int>(AIRE_LARGEUR),
+                                        static_cast<int>(AIRE_HAUTEUR)};
+                    SDL_SetRenderClipRect(rendu, &zone);
+                    const SDL_FRect destination{AIRE_X, AIRE_Y + decalageSceneBoss,
+                                                AIRE_LARGEUR, AIRE_HAUTEUR};
+                    SDL_RenderTexture(rendu, texSceneBoss, nullptr, &destination);
+                    SDL_SetRenderClipRect(rendu, nullptr);
+                }
+            }
+            else
+            {
+                SDL_SetRenderDrawColor(rendu, 28, 36, 64, 255);
+                parallaxe.dessiner(rendu);
+                champEtoiles.dessiner(rendu);
 
-            dessinerMonde(rendu, monde, textures);
+                // Brouillard : seulement dans l'espace (niveau 1)
+                const SDL_FRect brouillardHaut{AIRE_X, AIRE_Y, AIRE_LARGEUR,
+                                               HAUTEUR_BROUILLARD};
+                const SDL_FRect brouillardBas{AIRE_X,
+                                              AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
+                                              AIRE_LARGEUR, HAUTEUR_BROUILLARD};
+                SDL_RenderTexture(rendu, texBrouillardHaut, nullptr, &brouillardHaut);
+                SDL_RenderTexture(rendu, texBrouillardBas, nullptr, &brouillardBas);
+            }
+
+            if (ecran == Ecran::Transition)
+            {
+                dessinerTransition(rendu, transition, texJoueur, texTrouNoir, texProjecteurs);
+            }
+            else
+            {
+                dessinerMonde(rendu, monde, textures);
+            }
             SDL_SetRenderDrawColor(rendu, 57, 197, 187, 255);
             SDL_RenderRect(rendu, &aireDeJeu);
             dessinerHUD(rendu, monde, niveau, declencheur);
@@ -460,6 +552,10 @@ int main(int, char **)
     SDL_DestroyTexture(texFondMenu);
     SDL_DestroyTexture(texFondJeu);
     SDL_DestroyTexture(texMiku);
+    SDL_DestroyTexture(texTrouNoir);
+    SDL_DestroyTexture(texProjecteurs);
+    SDL_DestroyTexture(texScene);
+    SDL_DestroyTexture(texSceneBoss);
 
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);

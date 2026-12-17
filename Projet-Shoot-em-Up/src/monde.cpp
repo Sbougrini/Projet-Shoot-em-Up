@@ -419,6 +419,7 @@ void Monde::preparerNiveauSuivant()
 {
     viderProjectiles();
     ennemis.clear();
+    joueur.replacer();
 }
 
 bool Monde::plusAucunEnnemi() const

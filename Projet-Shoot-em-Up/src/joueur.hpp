@@ -10,6 +10,7 @@ public:
     void tirer();
     bool estInvulnerable() const;
     void recevoirCoup();
+    void replacer();
 
     Vecteur2 getPosition() const;
     int getVies() const;

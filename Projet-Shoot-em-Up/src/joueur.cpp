@@ -76,3 +76,11 @@ float Joueur::getDirectionX() const
 {
     return directionX;
 }
+
+// Retour à la position de départ (nouveau niveau)
+void Joueur::replacer()
+{
+    position = {AIRE_X + AIRE_LARGEUR / 2, AIRE_Y + AIRE_HAUTEUR - DISTANCE_BAS_DEPART};
+    directionX = 0.0f;
+    focus = false;
+}

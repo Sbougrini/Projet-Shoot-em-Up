@@ -38,6 +38,15 @@ constexpr float HAUTEUR_CASE_MIKU = 92.0f;
 constexpr float ECHELLE_MIKU = 2.0f;
 constexpr Uint64 DUREE_IMAGE_MIKU = 400; // ms par image de l'animation
 
+// Transition
+constexpr float LARGEUR_CASE_PROJECTEUR = 48.0f;
+constexpr float HAUTEUR_CASE_PROJECTEUR = 96.0f;
+constexpr float ECHELLE_PROJECTEUR = 2.0f;
+constexpr float MARGE_PROJECTEURS = 20.0f;
+constexpr float ECART_PROJECTEURS = 80.0f;
+constexpr int CASES_PROJECTEURS[3] = {0, 1, 5}; // vert d'eau, rose, violet
+constexpr double VITESSE_ROTATION_TROU_NOIR = 0.09; // degrés par ms
+
 // Barre de vie du boss, en haut de l'aire de jeu.
 // Fonction à part : le "return" ne sort que d'ici, pas de tout le HUD.
 void dessinerBarreBoss(SDL_Renderer *rendu, const Boss &boss)
@@ -328,4 +337,68 @@ void dessinerFinDePartie(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *miku)
 
     // 5. L'aide
     ecrireCentre(rendu, "Entree : menu", centreX, centreY + 120.0f, 1.0f);
+}
+
+void dessinerTransition(SDL_Renderer *rendu, const Transition &transition,
+                        SDL_Texture *joueur, SDL_Texture *trouNoir, SDL_Texture *projecteurs)
+{
+    const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
+                        static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
+    SDL_SetRenderClipRect(rendu, &zone);
+
+    const float centreX = AIRE_X + AIRE_LARGEUR / 2;
+    const PhaseTransition phase = transition.getPhase();
+    const bool avantLeNoir = !transition.estSurScene();
+
+    // Trou noir, qui tourne sur lui-même
+    if (avantLeNoir)
+    {
+        const SDL_FRect destinationTrouNoir{centreX - TAILLE_TROU_NOIR / 2,
+                                            transition.getYTrouNoir() - TAILLE_TROU_NOIR / 2,
+                                            TAILLE_TROU_NOIR, TAILLE_TROU_NOIR};
+        const double angle = static_cast<double>(SDL_GetTicks()) * VITESSE_ROTATION_TROU_NOIR;
+        SDL_RenderTextureRotated(rendu, trouNoir, nullptr, &destinationTrouNoir, angle, nullptr,
+                                 SDL_FLIP_NONE);
+    }
+
+    // Miku (pose de face, à l'échelle de la transition)
+    const Vecteur2 positionMiku = transition.getPositionMiku();
+    const float echelle = ECHELLE_SPRITE_JOUEUR * transition.getEchelleMiku();
+    const SDL_FRect sourceMiku{0.0f, 0.0f, LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
+    const SDL_FRect destinationMiku{
+        positionMiku.x - LARGEUR_CASE_JOUEUR * echelle / 2 + DECALAGE_X_POSE_DROITE * echelle / 2,
+        positionMiku.y - HAUTEUR_CASE_JOUEUR * echelle / 2 + 4.0f * echelle,
+        LARGEUR_CASE_JOUEUR * echelle, HAUTEUR_CASE_JOUEUR * echelle};
+    if (avantLeNoir)
+    {
+        SDL_RenderTexture(rendu, joueur, &sourceMiku, &destinationMiku);
+    }
+
+    // Voile noir
+    const SDL_FRect aire{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
+    dessinerPanneau(rendu, aire, static_cast<Uint8>(255.0f * transition.getAlphaNoir()));
+
+    // Projecteurs : une paire par étape, des bords vers le centre
+    const float largeur = LARGEUR_CASE_PROJECTEUR * ECHELLE_PROJECTEUR;
+    const float hauteur = HAUTEUR_CASE_PROJECTEUR * ECHELLE_PROJECTEUR;
+    for (int i = 0; i < transition.getProjecteursAllumes(); ++i)
+    {
+        const SDL_FRect source{static_cast<float>(CASES_PROJECTEURS[i]) * LARGEUR_CASE_PROJECTEUR,
+                               0.0f, LARGEUR_CASE_PROJECTEUR, HAUTEUR_CASE_PROJECTEUR};
+        const float y = AIRE_Y + AIRE_HAUTEUR - hauteur;
+        const float decalage = MARGE_PROJECTEURS + static_cast<float>(i) * ECART_PROJECTEURS;
+        const SDL_FRect gauche{AIRE_X + decalage, y, largeur, hauteur};
+        const SDL_FRect droite{AIRE_X + AIRE_LARGEUR - decalage - largeur, y, largeur, hauteur};
+        SDL_RenderTexture(rendu, projecteurs, &source, &gauche);
+        SDL_RenderTextureRotated(rendu, projecteurs, &source, &droite, 0.0, nullptr,
+                                 SDL_FLIP_HORIZONTAL);
+    }
+
+    // Miku arrive par le bas, devant le voile
+    if (phase == PhaseTransition::ArriveeMiku)
+    {
+        SDL_RenderTexture(rendu, joueur, &sourceMiku, &destinationMiku);
+    }
+
+    SDL_SetRenderClipRect(rendu, nullptr);
 }

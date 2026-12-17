@@ -80,6 +80,8 @@ void Jeu::gererTouche(SDL_Scancode touche)
             ecran = Ecran::Jeu;
         }
         break;
+    case Ecran::Transition:
+        break;
     case Ecran::Victoire:
     case Ecran::Defaite:
         if (touche == SDL_SCANCODE_ESCAPE)
@@ -130,4 +132,14 @@ void Jeu::finDePartie(bool victoire, int score)
 int Jeu::getChoixPause() const
 {
     return choixPause;
+}
+
+void Jeu::demarrerTransition()
+{
+    ecran = Ecran::Transition;
+}
+
+void Jeu::finirTransition()
+{
+    ecran = Ecran::Jeu;
 }

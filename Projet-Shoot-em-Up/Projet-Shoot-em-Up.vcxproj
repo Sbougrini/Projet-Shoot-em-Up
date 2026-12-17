@@ -172,6 +172,7 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     <ClCompile Include="src\parallaxe.cpp" />
     <ClCompile Include="src\projectile.cpp" />
     <ClCompile Include="src\ressources.cpp" />
+    <ClCompile Include="src\transition.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\affichage.hpp" />
@@ -190,6 +191,7 @@ xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
     <ClInclude Include="src\parallaxe.hpp" />
     <ClInclude Include="src\projectile.hpp" />
     <ClInclude Include="src\ressources.hpp" />
+    <ClInclude Include="src\transition.hpp" />
     <ClInclude Include="src\vecteur.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

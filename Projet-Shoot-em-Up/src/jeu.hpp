@@ -8,7 +8,8 @@ enum class Ecran
     Pause,
     Victoire,
     Defaite,
-    Credits
+    Credits,
+    Transition
 };
 
 constexpr int NOMBRE_CHOIX_MENU = 4;
@@ -34,4 +35,6 @@ public:
     void partieLancee();
     void finDePartie(bool victoire, int score);
     int getChoixPause() const;
+    void demarrerTransition();
+    void finirTransition();
 };

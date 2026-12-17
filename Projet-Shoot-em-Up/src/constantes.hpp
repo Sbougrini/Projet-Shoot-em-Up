@@ -114,3 +114,7 @@ constexpr float DELAI_EXPLOSION = 0.6f;
 constexpr int NOMBRE_ECLATS = 14;
 constexpr float VITESSE_ECLATS = 110.0f;
 constexpr float GRAVITE_ECLATS = 150.0f;
+
+// TRANSITION
+
+constexpr float TAILLE_TROU_NOIR = 288.0f; // trou_noir.png (48 px) x 6
