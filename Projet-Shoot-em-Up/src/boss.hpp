@@ -1,6 +1,8 @@
 #pragma once
 #include "constantes.hpp"
+#include "tireur.hpp"
 #include "vecteur.hpp"
+#include <memory>
 
 enum class PhaseBoss
 {
@@ -24,50 +26,19 @@ enum class TypeBoss
     Boss2
 };
 
-enum AttaqueBoss2
-{
-    Champ,
-    Grappes,
-    Note
-};
-
-enum EtapeNote
-{
-    Dessin,
-    Recul
-};
-
+// Classe mère : entrée, phases (changement à 50 %), cycle avertissement / salve / repos.
+// Chaque boss (classe fille) choisit ses salves et ses tirs.
 class Boss
 {
 public:
-    void activer(TypeBoss type);
-    void mettreAJour(float duree);
+    virtual ~Boss() = default;
+
+    void mettreAJour(float duree, Tireur &tireur);
     bool toucher();
-    bool peutTirer() const;
-    void tirer();
-    bool annonceAnneauRage() const;
-    bool peutTirerAnneauRage() const;
-    void tirerAnneauRage();
-    bool peutTirerChamp() const;
-    void tirerChamp();
-    bool peutTirerCascade() const;
-    void tirerCascade();
-    bool peutLancerFusee() const;
-    void lancerFusee();
-    bool peutTirerGrappe() const;
-    void tirerGrappe();
-    bool peutPoserPointNote() const;
-    void poserPointNote();
-    bool reculEstDemande() const;
-    void reculFait();
-    bool lancementEstDemande() const;
-    void lancementFait();
-    int getNumeroGroupe() const;
-    int getGroupeALancer() const;
+    virtual bool annonceAnneauRage() const;
 
     bool estActif() const;
     bool estDetruit() const;
-    bool estVulnerable() const;
     Vecteur2 getPosition() const;
     float getRayon() const;
     int getPv() const;
@@ -75,64 +46,49 @@ public:
     PhaseBoss getPhase() const;
     EtatAttaque getEtatAttaque() const;
     TypeBoss getType() const;
-    AttaqueBoss2 getAttaqueEnCours() const;
     float getAngleTrou() const;
     float getMinuteur() const;
-    bool estEnRage() const;
     Vecteur2 getDecalageGrille() const;
     float getProgressionTransition() const;
-    int getPointsPoses() const;
 
-private:
+protected:
+    Boss(TypeBoss typeBoss, bool estActif);
+
+    virtual void avancerMinuteurs(float duree);
+    virtual void deplacer(float duree);
+    virtual void mettreAJourSalve(float duree) = 0;
+    virtual float dureeRepos() const;
+    virtual void attaqueSuivante();
+    virtual void entrerPhase2();
+    virtual void reinitialiserAttaque();
+    virtual void tirer(Tireur &tireur) = 0;
+
+    void finirSalve();
+    bool pvSousLeQuart() const;
+
     Vecteur2 position = {};
-    Vecteur2 cible = {};
-    Vecteur2 decalageGrille = {};
-    int pv = 0;
-    int pvMax = 0;
     PhaseBoss phase = PhaseBoss::Entree;
     EtatAttaque etatAttaque = EtatAttaque::Avertissement;
-    TypeBoss typeBoss = TypeBoss::Boss1;
-    AttaqueBoss2 attaqueEnCours = AttaqueBoss2::Champ;
     float minuteur = 0.0f;
     float angleTrou = 0.0f;
-    bool actif = false;
-    bool anneauRageTire = false;
-    Vecteur2 destinationRage = {};
-    float minuteurChamp = 0.0f;
-    int grappesTirees = 0;
-    float minuteurGrappe = 0.0f;
-    int pointsPoses = 0;
-    EtapeNote etapeNote = EtapeNote::Dessin;
-    int notesLancees = 0;
-    float minuteurNote = 0.0f;
-    int numeroGroupe = 0;
-    int groupeALancer = 0;
-    bool reculDemande = false;
-    bool lancementDemande = false;
-    float minuteurCascade = 0.0f;
-    float minuteurFusee = 0.0f;
 
-    static constexpr int PV_BOSS = 300;
-    static constexpr float RAYON_BOSS = 40.0f;
-    static constexpr float VITESSE_ENTREE_BOSS = 80.0f;
-    static constexpr float DUREE_AVERTISSEMENT = 0.8f;
-    static constexpr float DUREE_REPOS = 1.0f;
-    static constexpr float DUREE_TRANSITION = 1.5f;
-    static constexpr float DUREE_GRILLE = 1.0f;
-    static constexpr float DUREE_ANNONCE_RAGE = 0.6f;
-    static constexpr float DUREE_REPOS_RAGE = 2.0f;
-    static constexpr float VITESSE_RAGE = 150.0f;
-    static constexpr float DUREE_CHAMP = 4.0f;
-    static constexpr float INTERVALLE_CHAMP = 0.15f;
-    static constexpr int NOMBRE_GRAPPES = 4;
-    static constexpr float INTERVALLE_GRAPPES = 0.5f;
-    static constexpr float INTERVALLE_POINT_NOTE = 0.04f;
-    static constexpr int NOMBRE_NOTES = 4;
-    static constexpr float DUREE_RECUL_NOTE = 0.4f;
-    static constexpr float DUREE_CASCADE = 4.0f;
-    static constexpr float INTERVALLE_CASCADE = 0.08f;
-    static constexpr float INTERVALLE_FUSEE = 0.8f;
-
+private:
+    void mettreAJourEntree(float duree);
+    void mettreAJourCombat(float duree);
+    void mettreAJourTransition();
     void commencerAttaque();
-    bool pvSousLeQuart() const;
+    bool estVulnerable() const;
+
+    TypeBoss type = TypeBoss::Boss1;
+    Vecteur2 cible = {};
+    Vecteur2 decalageGrille = {};
+    int pv = PV_BOSS;
+    int pvMax = PV_BOSS;
+    bool actif = false;
 };
+
+// Crée le bon boss (classe fille) selon son type
+std::unique_ptr<Boss> creerBoss(TypeBoss type);
+
+// Un boss pas encore apparu (avant le premier boss du niveau)
+std::unique_ptr<Boss> creerBossInactif();

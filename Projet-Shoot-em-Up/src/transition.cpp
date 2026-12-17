@@ -4,19 +4,6 @@
 
 namespace
 {
-constexpr float VITESSE_TROU_NOIR = 120.0f;
-constexpr float DUREE_RECENTRAGE = 1.0f;
-constexpr float DUREE_DEPART = 2.0f;
-constexpr float DUREE_NOIR = 1.5f;
-constexpr float DUREE_PROJECTEUR = 0.6f;
-constexpr int NOMBRE_PAIRES_PROJECTEURS = 3;
-constexpr float DUREE_ARRIVEE_MIKU = 1.0f;
-constexpr float ECART_MIKU_TROU_NOIR = 180.0f;
-constexpr float ALPHA_NOIR_PAR_PAIRE = 0.15f;
-
-constexpr float CENTRE_X = AIRE_X + AIRE_LARGEUR / 2;
-constexpr float CENTRE_Y = AIRE_Y + AIRE_HAUTEUR / 2;
-
 // Avancement de 0 à 1 sur une durée
 float avancement(float minuteur, float duree)
 {
@@ -59,79 +46,98 @@ void Transition::changerPhase(PhaseTransition nouvellePhase)
 void Transition::mettreAJour(float duree)
 {
     minuteur += duree;
-
     switch (phase)
     {
     case PhaseTransition::ArriveeTrouNoir:
-        yTrouNoir += VITESSE_TROU_NOIR * duree;
-        if (yTrouNoir >= CENTRE_Y)
-        {
-            yTrouNoir = CENTRE_Y;
-            changerPhase(PhaseTransition::Recentrage);
-        }
+        arriveeTrouNoir(duree);
         break;
-
     case PhaseTransition::Recentrage:
-    {
-        const float t = avancement(minuteur, DUREE_RECENTRAGE);
-        positionMiku = interpoler(positionDepart, {CENTRE_X, CENTRE_Y + ECART_MIKU_TROU_NOIR}, t);
-        if (t >= 1.0f)
-        {
-            changerPhase(PhaseTransition::Depart);
-        }
+        recentrage();
         break;
-    }
-
     case PhaseTransition::Depart:
-    {
-        const float t = avancement(minuteur, DUREE_DEPART);
-        positionMiku = interpoler(positionDepart, {CENTRE_X, yTrouNoir}, t);
-        echelleMiku = 1.0f - t;
-        alphaNoir = t;
-        if (t >= 1.0f)
-        {
-            changerPhase(PhaseTransition::Noir);
-        }
+        depart();
         break;
-    }
-
     case PhaseTransition::Noir:
         if (minuteur >= DUREE_NOIR)
         {
             changerPhase(PhaseTransition::Projecteurs);
         }
         break;
-
     case PhaseTransition::Projecteurs:
-        if (minuteur >= DUREE_PROJECTEUR)
-        {
-            minuteur = 0.0f;
-            ++projecteursAllumes;
-            alphaNoir = 1.0f - ALPHA_NOIR_PAR_PAIRE * static_cast<float>(projecteursAllumes);
-            if (projecteursAllumes >= NOMBRE_PAIRES_PROJECTEURS)
-            {
-                // Miku repart du bas de l'aire, à pleine taille
-                positionMiku = {positionArrivee.x, AIRE_Y + AIRE_HAUTEUR + TAILLE_TROU_NOIR / 4};
-                echelleMiku = 1.0f;
-                changerPhase(PhaseTransition::ArriveeMiku);
-            }
-        }
+        allumerProjecteurs();
         break;
-
     case PhaseTransition::ArriveeMiku:
-    {
-        const float t = avancement(minuteur, DUREE_ARRIVEE_MIKU);
-        positionMiku = interpoler(positionDepart, positionArrivee, t);
-        alphaNoir = interpoler(1.0f - ALPHA_NOIR_PAR_PAIRE * NOMBRE_PAIRES_PROJECTEURS, 0.0f, t);
-        if (t >= 1.0f)
-        {
-            changerPhase(PhaseTransition::Finie);
-        }
+        arriveeMiku();
         break;
-    }
-
     case PhaseTransition::Finie:
         break;
+    }
+}
+
+// Le trou noir descend avec le décor jusqu'au centre de l'aire
+void Transition::arriveeTrouNoir(float duree)
+{
+    yTrouNoir += VITESSE_TROU_NOIR * duree;
+    if (yTrouNoir >= CENTRE_AIRE_Y)
+    {
+        yTrouNoir = CENTRE_AIRE_Y;
+        changerPhase(PhaseTransition::Recentrage);
+    }
+}
+
+// Miku glisse sous le trou noir
+void Transition::recentrage()
+{
+    const float t = avancement(minuteur, DUREE_RECENTRAGE);
+    positionMiku =
+        interpoler(positionDepart, {CENTRE_AIRE_X, CENTRE_AIRE_Y + ECART_MIKU_TROU_NOIR}, t);
+    if (t >= 1.0f)
+    {
+        changerPhase(PhaseTransition::Depart);
+    }
+}
+
+// Miku est aspirée en rapetissant, l'écran passe au noir
+void Transition::depart()
+{
+    const float t = avancement(minuteur, DUREE_DEPART);
+    positionMiku = interpoler(positionDepart, {CENTRE_AIRE_X, yTrouNoir}, t);
+    echelleMiku = 1.0f - t;
+    alphaNoir = t;
+    if (t >= 1.0f)
+    {
+        changerPhase(PhaseTransition::Noir);
+    }
+}
+
+// Une paire de projecteurs de plus à chaque fois, la scène apparaît peu à peu
+void Transition::allumerProjecteurs()
+{
+    if (minuteur < DUREE_PROJECTEUR)
+    {
+        return;
+    }
+    minuteur = 0.0f;
+    ++projecteursAllumes;
+    alphaNoir = 1.0f - ALPHA_NOIR_PAR_PAIRE * static_cast<float>(projecteursAllumes);
+    if (projecteursAllumes >= NOMBRE_PAIRES_PROJECTEURS)
+    {
+        // Miku repart du bas de l'aire, à pleine taille
+        positionMiku = {positionArrivee.x, AIRE_Y + AIRE_HAUTEUR + TAILLE_TROU_NOIR / 4};
+        echelleMiku = 1.0f;
+        changerPhase(PhaseTransition::ArriveeMiku);
+    }
+}
+
+// Miku monte depuis le bas jusqu'à sa place, le noir disparaît
+void Transition::arriveeMiku()
+{
+    const float t = avancement(minuteur, DUREE_ARRIVEE_MIKU);
+    positionMiku = interpoler(positionDepart, positionArrivee, t);
+    alphaNoir = interpoler(1.0f - ALPHA_NOIR_PAR_PAIRE * NOMBRE_PAIRES_PROJECTEURS, 0.0f, t);
+    if (t >= 1.0f)
+    {
+        changerPhase(PhaseTransition::Finie);
     }
 }
 

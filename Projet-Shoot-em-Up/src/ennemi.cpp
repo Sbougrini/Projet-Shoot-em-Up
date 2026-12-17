@@ -1,101 +1,82 @@
 #include "ennemi.hpp"
-#include <cmath>
 #include <algorithm>
+#include <cmath>
 
-Ennemi::Ennemi(TypeEnnemi typeEnnemi, Vecteur2 positionDepart, Vecteur2 directionEntree)
+// ---------------------------------------------------------------- Ennemi (mère)
+
+Ennemi::Ennemi(TypeEnnemi typeEnnemi, Vecteur2 positionDepart, Vecteur2 directionEntree,
+               float intervalle)
+    : position(positionDepart), type(typeEnnemi), intervalleTir(intervalle)
 {
-    type = typeEnnemi;
-    position = positionDepart;
-    actif = true;
-    float longueur = std::sqrt(directionEntree.x * directionEntree.x +
-                               directionEntree.y * directionEntree.y);
+    const float longueur = std::sqrt(directionEntree.x * directionEntree.x +
+                                     directionEntree.y * directionEntree.y);
     if (longueur > 0)
     {
         direction = {directionEntree.x / longueur, directionEntree.y / longueur};
     }
-
     cible = {position.x + direction.x * DISTANCE_ENTREE,
              position.y + direction.y * DISTANCE_ENTREE};
-
-    switch (type)
-    {
-    
-    case TypeEnnemi::Droit:
-        pv = PV_DROIT;
-        points = POINTS_DROIT;
-        vitesse = VITESSE_DROIT;
-        rayon = RAYON_DROIT;
-        intervalleTir = INTERVALLE_TIR_DROIT;
-        break;
-    case TypeEnnemi::Oscillant:
-        pv = PV_DROIT;
-        points = POINTS_DROIT;
-        vitesse = VITESSE_DROIT;
-        rayon = RAYON_DROIT;
-        intervalleTir = INTERVALLE_TIR_OSCILLANT;
-        break;
-    case TypeEnnemi::Viseur:
-        pv = PV_DROIT;
-        points = POINTS_DROIT;
-        vitesse = VITESSE_DROIT;
-        rayon = RAYON_DROIT;
-        intervalleTir = INTERVALLE_TIR_VISEUR;
-        break;
-    }
 }
 
 void Ennemi::mettreAJour(float duree)
 {
     switch (phase)
     {
-    case PhaseEnnemi::Entree: {
-        // Avance vers la position de stationnement
-        const float pas = vitesse * duree;
-        const float restantX = cible.x - position.x;
-        const float restantY = cible.y - position.y;
-        const float distanceRestante =
-            std::sqrt(restantX * restantX + restantY * restantY);
-        if (distanceRestante <= pas)
-        {
-            // Arrivé : on le colle sur la cible (sinon il dépasserait et tremblerait)
-            position = cible;
-            phase = PhaseEnnemi::Stationnement;
-            minuteurTir = DELAI_PREMIER_TIR;
-            tempsPhase = 0.0f;
-        }
-        else
-        {
-            position.x += direction.x * pas;
-            position.y += direction.y * pas;
-        }
+    case PhaseEnnemi::Entree:
+        avancerVersPlace(duree);
         break;
-    }
     case PhaseEnnemi::Stationnement:
-        // Reste sur place (c'est ici qu'il tirera), puis repart au bout de 8 s
-        tempsPhase += duree;
-        // Le minuteur de tir descend, sans passer sous 0
-        minuteurTir = std::max(0.0f, minuteurTir - duree);
-        if (tempsPhase >= DUREE_STATIONNEMENT)
-        {
-            phase = PhaseEnnemi::Sortie;
-            tempsPhase = 0.0f;
-        }
+        stationner(duree);
         break;
     case PhaseEnnemi::Sortie:
-        // Repart vers le haut
-        position.y -= vitesse * duree;
+        position.y -= VITESSE_ENNEMI * duree; // repart vers le haut
         break;
     }
-
-    // Quelle que soit la phase : sorti de l'aire (de n'importe quel côté) = inactif
-    if (position.x < AIRE_X - MARGE_SORTIE ||
-        position.x > AIRE_X + AIRE_LARGEUR + MARGE_SORTIE ||
-        position.y < AIRE_Y - MARGE_SORTIE ||
-        position.y > AIRE_Y + AIRE_HAUTEUR + MARGE_SORTIE)
+    // Sorti de l'aire (de n'importe quel côté) : inactif
+    if (position.x < AIRE_X - MARGE_SORTIE || position.x > AIRE_X + AIRE_LARGEUR + MARGE_SORTIE ||
+        position.y < AIRE_Y - MARGE_SORTIE || position.y > AIRE_Y + AIRE_HAUTEUR + MARGE_SORTIE)
     {
         actif = false;
     }
 }
+
+// Avance vers sa place de stationnement
+void Ennemi::avancerVersPlace(float duree)
+{
+    const float pas = VITESSE_ENNEMI * duree;
+    const float restantX = cible.x - position.x;
+    const float restantY = cible.y - position.y;
+    if (std::sqrt(restantX * restantX + restantY * restantY) <= pas)
+    {
+        position = cible;
+        phase = PhaseEnnemi::Stationnement;
+        minuteurTir = DELAI_PREMIER_TIR;
+        tempsPhase = 0.0f;
+        return;
+    }
+    position.x += direction.x * pas;
+    position.y += direction.y * pas;
+}
+
+// Reste en place (ou oscille) et tire, puis repart
+void Ennemi::stationner(float duree)
+{
+    tempsPhase += duree;
+    minuteurTir = std::max(0.0f, minuteurTir - duree);
+    deplacerEnStationnement(duree);
+    if (tempsPhase >= DUREE_STATIONNEMENT)
+    {
+        phase = PhaseEnnemi::Sortie;
+        tempsPhase = 0.0f;
+    }
+}
+
+// Par défaut, un ennemi ne bouge pas en stationnement
+void Ennemi::deplacerEnStationnement(float)
+{
+}
+
+// Vrai seulement pour le coup qui le détruit
 bool Ennemi::toucher()
 {
     if (!actif)
@@ -108,19 +89,12 @@ bool Ennemi::toucher()
         actif = false;
         return true;
     }
-    else
-    {
-        return false;
-    }
+    return false;
 }
 
 bool Ennemi::peutTirer() const
 {
-    if (actif && phase == PhaseEnnemi::Stationnement && minuteurTir <= 0)
-    {
-        return true;
-    }
-    return false;
+    return actif && phase == PhaseEnnemi::Stationnement && minuteurTir <= 0;
 }
 
 void Ennemi::tirer()
@@ -140,15 +114,76 @@ Vecteur2 Ennemi::getPosition() const
 
 float Ennemi::getRayon() const
 {
-    return rayon;
+    return RAYON_ENNEMI;
 }
 
 int Ennemi::getPoints() const
 {
-    return points;
+    return POINTS_ENNEMI;
 }
 
 TypeEnnemi Ennemi::getType() const
 {
     return type;
+}
+
+// ---------------------------------------------------------------- Droit
+
+EnnemiDroit::EnnemiDroit(Vecteur2 positionDepart, Vecteur2 directionEntree)
+    : Ennemi(TypeEnnemi::Droit, positionDepart, directionEntree, INTERVALLE_TIR_DROIT)
+{
+}
+
+MotifTir EnnemiDroit::getMotif(Vecteur2) const
+{
+    return {MotifTir::Forme::Eventail, PI / 2, 3, 8.0f * DEGRE, CouleurNote::Turquoise};
+}
+
+// ---------------------------------------------------------------- Oscillant
+
+EnnemiOscillant::EnnemiOscillant(Vecteur2 positionDepart, Vecteur2 directionEntree)
+    : Ennemi(TypeEnnemi::Oscillant, positionDepart, directionEntree,
+             INTERVALLE_TIR_OSCILLANT)
+{
+}
+
+void EnnemiOscillant::deplacerEnStationnement(float)
+{
+    position.x = cible.x + AMPLITUDE_OSCILLATION * std::sin(VITESSE_OSCILLATION * tempsPhase);
+}
+
+MotifTir EnnemiOscillant::getMotif(Vecteur2) const
+{
+    return {MotifTir::Forme::Anneau, 0.0f, 12, 0.0f, CouleurNote::Orange};
+}
+
+// ---------------------------------------------------------------- Viseur
+
+EnnemiViseur::EnnemiViseur(Vecteur2 positionDepart, Vecteur2 directionEntree)
+    : Ennemi(TypeEnnemi::Viseur, positionDepart, directionEntree, INTERVALLE_TIR_VISEUR)
+{
+}
+
+MotifTir EnnemiViseur::getMotif(Vecteur2 positionJoueur) const
+{
+    const float angle =
+        std::atan2(positionJoueur.y - position.y, positionJoueur.x - position.x);
+    return {MotifTir::Forme::Eventail, angle, 5, 12.0f * DEGRE, CouleurNote::Bleu};
+}
+
+// ---------------------------------------------------------------- Fabrique
+
+std::unique_ptr<Ennemi> creerEnnemi(TypeEnnemi type, Vecteur2 positionDepart,
+                                    Vecteur2 directionEntree)
+{
+    switch (type)
+    {
+    case TypeEnnemi::Oscillant:
+        return std::make_unique<EnnemiOscillant>(positionDepart, directionEntree);
+    case TypeEnnemi::Viseur:
+        return std::make_unique<EnnemiViseur>(positionDepart, directionEntree);
+    case TypeEnnemi::Droit:
+        break;
+    }
+    return std::make_unique<EnnemiDroit>(positionDepart, directionEntree);
 }

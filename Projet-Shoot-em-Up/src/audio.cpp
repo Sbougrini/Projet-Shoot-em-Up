@@ -1,13 +1,6 @@
 #include "audio.hpp"
+#include "constantes.hpp"
 #include <string>
-
-namespace
-{
-constexpr std::array<const char *, 4> FICHIERS_SONS{"tir.wav", "impact.wav", "degat.wav",
-                                                    "touche.wav"};
-constexpr std::array<float, 5> GAMME_TIRS{1.000f, 1.122f, 1.260f, 1.498f, 1.682f};
-constexpr std::array<float, 4> VOLUMES_SONS{0.15f, 0.8f, 1.0f, 0.03f};
-} // namespace
 
 bool Audio::initialiser()
 {
@@ -17,31 +10,34 @@ bool Audio::initialiser()
         SDL_Log("Carte son introuvable : %s", SDL_GetError());
         return false;
     }
-
     SDL_ResumeAudioDevice(peripherique);
     const std::string dossier = std::string(SDL_GetBasePath()) + "assets/sons/";
-
     for (size_t i = 0; i < effets.size(); ++i)
     {
-        EffetSonore &effet = effets[i];
-        const std::string chemin = dossier + FICHIERS_SONS[i];
-        SDL_AudioSpec spec = {};
-
-        if (!SDL_LoadWAV(chemin.c_str(), &spec, &effet.donnees, &effet.taille))
+        if (!chargerEffet(effets[i], dossier + FICHIERS_SONS[i], VOLUMES_SONS[i]))
         {
-            SDL_Log("Son introuvable : %s (%s)", chemin.c_str(), SDL_GetError());
             return false;
         }
-
-        effet.flux = SDL_CreateAudioStream(&spec, &spec);
-
-        if (effet.flux == nullptr || !SDL_BindAudioStream(peripherique, effet.flux))
-        {            
-            SDL_Log("Flux audio impossible : %s", SDL_GetError());
-            return false;
-        }
-        SDL_SetAudioStreamGain(effet.flux, VOLUMES_SONS[i]);
     }
+    return true;
+}
+
+// Un son : le fichier WAV et son flux audio, branché sur la carte son
+bool Audio::chargerEffet(EffetSonore &effet, const std::string &chemin, float volume)
+{
+    SDL_AudioSpec spec = {};
+    if (!SDL_LoadWAV(chemin.c_str(), &spec, &effet.donnees, &effet.taille))
+    {
+        SDL_Log("Son introuvable : %s (%s)", chemin.c_str(), SDL_GetError());
+        return false;
+    }
+    effet.flux = SDL_CreateAudioStream(&spec, &spec);
+    if (effet.flux == nullptr || !SDL_BindAudioStream(peripherique, effet.flux))
+    {
+        SDL_Log("Flux audio impossible : %s", SDL_GetError());
+        return false;
+    }
+    SDL_SetAudioStreamGain(effet.flux, volume);
     return true;
 }
 

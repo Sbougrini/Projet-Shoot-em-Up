@@ -1,40 +1,29 @@
 #include "jeu.hpp"
-#include <SDL3/SDL.h>
+#include "constantes.hpp"
+
+namespace
+{
+// Haut / Bas : choix précédent / suivant, en boucle
+void deplacerChoix(int &choix, int nombre, SDL_Scancode touche)
+{
+    if (touche == SDL_SCANCODE_UP)
+    {
+        choix = (choix + nombre - 1) % nombre; // + nombre : -1 % n vaut -1 en C++
+    }
+    else if (touche == SDL_SCANCODE_DOWN)
+    {
+        choix = (choix + 1) % nombre;
+    }
+}
+
+} // namespace
 
 void Jeu::gererTouche(SDL_Scancode touche)
 {
     switch (ecran)
     {
     case Ecran::Menu:
-        if (touche == SDL_SCANCODE_UP)
-        {
-            choixMenu = (choixMenu + NOMBRE_CHOIX_MENU - 1) % NOMBRE_CHOIX_MENU;
-        }
-
-        else if (touche == SDL_SCANCODE_DOWN)
-        {
-            choixMenu = (choixMenu + 1) % NOMBRE_CHOIX_MENU;
-        }
-
-        else if (touche == SDL_SCANCODE_SPACE)
-        {
-            switch (choixMenu)
-            {
-            case 0:
-                nouvellePartie = true;
-                ecran = Ecran::Jeu;
-                break;
-            case 1:
-                ecran = Ecran::Commandes;
-                break;
-            case 2:
-                ecran = Ecran::Credits;
-                break;
-            case 3:
-                quitter = true;
-                break;
-            }
-        }
+        gererMenu(touche);
         break;
     case Ecran::Commandes:
     case Ecran::Credits:
@@ -51,56 +40,122 @@ void Jeu::gererTouche(SDL_Scancode touche)
         }
         break;
     case Ecran::Pause:
-        if (touche == SDL_SCANCODE_UP)
-        {
-            choixPause = (choixPause + NOMBRE_CHOIX_PAUSE - 1) % NOMBRE_CHOIX_PAUSE;
-        }
-
-        else if (touche == SDL_SCANCODE_DOWN)
-        {
-            choixPause = (choixPause + 1) % NOMBRE_CHOIX_PAUSE;
-        }
-
-        else if (touche == SDL_SCANCODE_SPACE)
-        {
-            if (choixPause == 0)
-            {
-                ecran = Ecran::Jeu;
-            }
-
-            else
-            {
-                choixMenu = 0;
-                ecran = Ecran::Menu;
-            }
-        }
-
-        else if (touche == SDL_SCANCODE_ESCAPE)
-        {
-            ecran = Ecran::Jeu;
-        }
-        break;
-    case Ecran::Transition:
+        gererPause(touche);
         break;
     case Ecran::Victoire:
     case Ecran::Defaite:
-        if (touche == SDL_SCANCODE_ESCAPE)
-        {
-            choixMenu = 0;
-            ecran = Ecran::Menu;          
-        }
+        gererFinDePartie(touche);
+        break;
+    case Ecran::Transition:
         break;
     }
 }
 
+// Jouer, Commandes, Crédits, Quitter
+void Jeu::gererMenu(SDL_Scancode touche)
+{
+    deplacerChoix(choixMenu, NOMBRE_CHOIX_MENU, touche);
+    if (touche != SDL_SCANCODE_SPACE)
+    {
+        return;
+    }
+    switch (choixMenu)
+    {
+    case 0:
+        lancerPartie();
+        break;
+    case 1:
+        ecran = Ecran::Commandes;
+        break;
+    case 2:
+        ecran = Ecran::Credits;
+        break;
+    default:
+        quitter = true;
+        break;
+    }
+}
+
+// Continuer ou retour au menu ; Échap reprend directement
+void Jeu::gererPause(SDL_Scancode touche)
+{
+    deplacerChoix(choixPause, NOMBRE_CHOIX_PAUSE, touche);
+    if (touche == SDL_SCANCODE_ESCAPE || (touche == SDL_SCANCODE_SPACE && choixPause == 0))
+    {
+        ecran = Ecran::Jeu;
+    }
+    else if (touche == SDL_SCANCODE_SPACE)
+    {
+        retourMenu();
+    }
+}
+
+// Rejouer ou retour au menu (CDC) ; Échap revient au menu
+void Jeu::gererFinDePartie(SDL_Scancode touche)
+{
+    deplacerChoix(choixFin, NOMBRE_CHOIX_FIN, touche);
+    if (touche == SDL_SCANCODE_SPACE && choixFin == 0)
+    {
+        lancerPartie();
+    }
+    else if (touche == SDL_SCANCODE_SPACE || touche == SDL_SCANCODE_ESCAPE)
+    {
+        retourMenu();
+    }
+}
+
+void Jeu::lancerPartie()
+{
+    nouvellePartie = true;
+    ecran = Ecran::Jeu;
+}
+
+void Jeu::partieLancee()
+{
+    nouvellePartie = false;
+}
+
+void Jeu::finDePartie(bool victoire, int score)
+{
+    scoreFinal = score;
+    choixFin = 0;
+    ecran = victoire ? Ecran::Victoire : Ecran::Defaite;
+}
+
+void Jeu::demarrerTransition()
+{
+    ecran = Ecran::Transition;
+}
+
+void Jeu::finirTransition()
+{
+    ecran = Ecran::Jeu;
+}
+
+void Jeu::retourMenu()
+{
+    choixMenu = 0;
+    ecran = Ecran::Menu;
+}
+
 Ecran Jeu::getEcran() const
 {
-   return ecran;
+    return ecran;
 }
 
 int Jeu::getChoixMenu() const
 {
     return choixMenu;
+}
+
+int Jeu::getChoixPause() const
+{
+    return choixPause;
+}
+
+int Jeu::getChoixFin() const
+{
+    return choixFin;
 }
 
 int Jeu::getScoreFinal() const
@@ -116,30 +171,4 @@ bool Jeu::doitQuitter() const
 bool Jeu::nouvellePartieDemandee() const
 {
     return nouvellePartie;
-}
-
-void Jeu::partieLancee()
-{
-    nouvellePartie = false;
-}
-
-void Jeu::finDePartie(bool victoire, int score)
-{
-    scoreFinal = score;
-    ecran = victoire ? Ecran::Victoire : Ecran::Defaite;
-}
-
-int Jeu::getChoixPause() const
-{
-    return choixPause;
-}
-
-void Jeu::demarrerTransition()
-{
-    ecran = Ecran::Transition;
-}
-
-void Jeu::finirTransition()
-{
-    ecran = Ecran::Jeu;
 }

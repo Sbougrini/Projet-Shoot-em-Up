@@ -31,6 +31,156 @@ TypeEnnemi lireType(const std::string &typeLu, const std::string &nomFichier, in
     }
     throw erreur(nomFichier, ligne, "type d'ennemi inconnu \"" + typeLu + "\"");
 }
+
+// Une ligne du fichier, avec ce qu'il faut pour signaler une erreur précise
+struct Ligne
+{
+    std::istringstream &flux;
+    const std::string &nomFichier;
+    int numero;
+};
+
+// Ce qui a déjà été lu (TITRE, VITESSE et FIN sont obligatoires)
+struct Obligatoires
+{
+    bool titre = false;
+    bool vitesse = false;
+    bool fin = false;
+};
+
+void lireTitre(Ligne ligne, Niveau &niveau)
+{
+    ligne.flux >> std::ws;
+    std::getline(ligne.flux, niveau.titre);
+    if (niveau.titre.empty())
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "titre vide");
+    }
+}
+
+void lireVitesse(Ligne ligne, Niveau &niveau)
+{
+    if (!(ligne.flux >> niveau.vitesse))
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "vitesse invalide");
+    }
+    if (niveau.vitesse <= 0)
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "la vitesse doit etre positive");
+    }
+}
+
+void lireFin(Ligne ligne, Niveau &niveau)
+{
+    std::string motFin;
+    if (!(ligne.flux >> motFin))
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "fin manquante");
+    }
+    if (motFin != "vagues" && motFin != "boss")
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "fin inconnue \"" + motFin + "\"");
+    }
+    niveau.fin = (motFin == "boss") ? FinNiveau::Boss : FinNiveau::Vagues;
+}
+
+// Format : ENNEMI type distance entree
+void lireEnnemi(Ligne ligne, Niveau &niveau)
+{
+    std::string typeLu;
+    float distance;
+    int entree;
+    if (!(ligne.flux >> typeLu >> distance >> entree))
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "ENNEMI attend : type distance entree");
+    }
+    if (distance < 0)
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "distance negative");
+    }
+    if (entree < 0 || entree > NOMBRE_ENTREES - 1)
+    {
+        throw erreur(ligne.nomFichier, ligne.numero,
+                     "entree hors limites (0 a " + std::to_string(NOMBRE_ENTREES - 1) + ")");
+    }
+    niveau.apparitions.push_back(
+        {lireType(typeLu, ligne.nomFichier, ligne.numero), distance, entree, ligne.numero});
+}
+
+// Format : BOSS distance
+void lireBoss(Ligne ligne, Niveau &niveau)
+{
+    if (niveau.distanceBoss >= 0.0f)
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "BOSS en double");
+    }
+    if (!(ligne.flux >> niveau.distanceBoss))
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "BOSS attend : distance");
+    }
+    if (niveau.distanceBoss < 0.0f)
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "distance du boss negative");
+    }
+}
+
+// Une ligne : on regarde son mot-clé et on lit la suite
+void lireLigne(Ligne ligne, const std::string &motCle, Niveau &niveau, Obligatoires &lus)
+{
+    if (motCle == "TITRE")
+    {
+        lireTitre(ligne, niveau);
+        lus.titre = true;
+    }
+    else if (motCle == "VITESSE")
+    {
+        lireVitesse(ligne, niveau);
+        lus.vitesse = true;
+    }
+    else if (motCle == "FIN")
+    {
+        lireFin(ligne, niveau);
+        lus.fin = true;
+    }
+    else if (motCle == "ENNEMI")
+    {
+        lireEnnemi(ligne, niveau);
+    }
+    else if (motCle == "BOSS")
+    {
+        lireBoss(ligne, niveau);
+    }
+    else
+    {
+        throw erreur(ligne.nomFichier, ligne.numero, "mot cle inconnu : \"" + motCle + "\"");
+    }
+}
+
+// Vérifications sur le fichier entier
+void verifierNiveau(const Niveau &niveau, const Obligatoires &lus, const std::string &nom)
+{
+    if (!lus.titre)
+    {
+        throw std::runtime_error(nom + " : TITRE manquant");
+    }
+    if (!lus.vitesse)
+    {
+        throw std::runtime_error(nom + " : VITESSE manquante");
+    }
+    if (!lus.fin)
+    {
+        throw std::runtime_error(nom + " : FIN manquante");
+    }
+    if (niveau.fin == FinNiveau::Boss && niveau.distanceBoss < 0.0f)
+    {
+        throw std::runtime_error(nom + " : FIN boss sans ligne BOSS");
+    }
+    if (niveau.fin == FinNiveau::Vagues && niveau.distanceBoss >= 0.0f)
+    {
+        throw std::runtime_error(nom + " : ligne BOSS avec FIN vagues");
+    }
+}
+
 } // namespace
 
 // Lit un fichier du dossier "niveaux" situé à côté de l'exécutable, ligne par ligne.
@@ -62,141 +212,22 @@ std::vector<std::string> lireFichier(const std::string &nomFichier)
     return lignes;
 }
 
+// Lit et vérifie un fichier de niveau ; lance une exception (fichier, ligne, cause)
 Niveau chargerNiveau(const std::string &nomFichier)
 {
-    std::vector<std::string> lignes = lireFichier(nomFichier);
+    const std::vector<std::string> lignes = lireFichier(nomFichier);
     Niveau niveau;
-    bool titreLu = false;
-    bool vitesseLue = false;
-    bool finLue = false;
-
+    Obligatoires lus;
     for (size_t i = 0; i < lignes.size(); ++i)
     {
-        int numero = static_cast<int>(i) + 1;
         std::istringstream flux(lignes[i]);
         std::string motCle;
-
-        if (!(flux >> motCle))
+        if (!(flux >> motCle) || motCle[0] == '#')
         {
-            continue;
+            continue; // ligne vide ou commentaire
         }
-        if (motCle[0] == '#')
-        {
-            continue;
-        }
-
-        // Test pour le titre dans le fichier niveau
-        if (motCle == "TITRE")
-        {
-            flux >> std::ws;
-            std::getline(flux, niveau.titre);
-            if (niveau.titre.empty())
-            {
-                throw erreur(nomFichier, numero, "titre vide");
-            }
-            titreLu = true;
-        }
-        // Test pour la vitesse dans le fichier niveau
-        else if (motCle == "VITESSE")
-        {
-            if (!(flux >> niveau.vitesse))
-            {
-                throw erreur(nomFichier, numero, "vitesse invalide");
-            }
-            if (niveau.vitesse <= 0)
-            {
-                throw erreur(nomFichier, numero, "la vitesse doit etre positive");
-            }
-            vitesseLue = true;
-        }
-        // Test pour la fin dans le fichier niveau
-        else if (motCle == "FIN")
-        {
-            std::string motFin;
-            if (!(flux >> motFin))
-            {
-                throw erreur(nomFichier, numero, "fin manquante");
-            }
-            if (motFin == "vagues")
-            {
-                niveau.fin = FinNiveau::Vagues;
-            }
-            else if (motFin == "boss")
-            {
-                niveau.fin = FinNiveau::Boss;
-            }
-            else
-            {
-                throw erreur(nomFichier, numero, "fin inconnue \"" + motFin + "\"");
-            }
-            finLue = true;
-        }
-        // Test pour les ennemis dans le fichier niveau
-        else if (motCle == "ENNEMI")
-        {
-            std::string typeLu;
-            float distance;
-            int entree;
-
-            if (!(flux >> typeLu >> distance >> entree))
-            {
-                throw erreur(nomFichier, numero, "ENNEMI attend : type distance entree");
-            }
-            if (distance < 0)
-            {
-                throw erreur(nomFichier, numero, "distance negative");
-            }
-            if (entree < 0 || entree > NOMBRE_ENTREES - 1)
-            {
-                throw erreur(nomFichier, numero,
-                             "entree hors limites (0 a " +
-                                 std::to_string(NOMBRE_ENTREES - 1) + ")");
-            }
-
-            Apparition apparition{lireType(typeLu, nomFichier, numero), distance, entree,
-                                  numero};
-            niveau.apparitions.push_back(apparition);
-        }
-        // Test pour le boss dans le fichier niveau (format : BOSS distance)
-        else if (motCle == "BOSS")
-        {
-            if (niveau.distanceBoss >= 0.0f)
-            {
-                throw erreur(nomFichier, numero, "BOSS en double");
-            }
-            if (!(flux >> niveau.distanceBoss))
-            {
-                throw erreur(nomFichier, numero, "BOSS attend : distance");
-            }
-            if (niveau.distanceBoss < 0.0f)
-            {
-                throw erreur(nomFichier, numero, "distance du boss negative");
-            }
-        }
-        else
-        {
-            throw erreur(nomFichier, numero, "mot cle inconnu : \"" + motCle + "\"");
-        }
+        lireLigne({flux, nomFichier, static_cast<int>(i) + 1}, motCle, niveau, lus);
     }
-    if (!titreLu)
-    {
-        throw std::runtime_error(nomFichier + " : TITRE manquant");
-    }
-    if (!vitesseLue)
-    {
-        throw std::runtime_error(nomFichier + " : VITESSE manquante");
-    }
-    if (!finLue)
-    {
-        throw std::runtime_error(nomFichier + " : FIN manquante");
-    }
-    if (niveau.fin == FinNiveau::Boss && niveau.distanceBoss < 0.0f)
-    {
-        throw std::runtime_error(nomFichier + " : FIN boss sans ligne BOSS");
-    }
-    if (niveau.fin == FinNiveau::Vagues && niveau.distanceBoss >= 0.0f)
-    {
-        throw std::runtime_error(nomFichier + " : ligne BOSS avec FIN vagues");
-    }
+    verifierNiveau(niveau, lus, nomFichier);
     return niveau;
 }

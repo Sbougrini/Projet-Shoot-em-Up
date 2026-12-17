@@ -36,8 +36,10 @@ void ChampEtoiles::mettreAJour(float duree, float vitesse)
 
 void ChampEtoiles::dessiner(SDL_Renderer *rendu) const
 {
-    constexpr float PROCHE_R = 255.0f, PROCHE_G = 255.0f, PROCHE_B = 255.0f;
-    constexpr float LOIN_R = 92.0f, LOIN_G = 102.0f, LOIN_B = 153.0f;
+    constexpr float PROCHE_R = COULEUR_ETOILE_PROCHE.r, PROCHE_G = COULEUR_ETOILE_PROCHE.g,
+                    PROCHE_B = COULEUR_ETOILE_PROCHE.b;
+    constexpr float LOIN_R = COULEUR_ETOILE_LOIN.r, LOIN_G = COULEUR_ETOILE_LOIN.g,
+                    LOIN_B = COULEUR_ETOILE_LOIN.b;
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
 

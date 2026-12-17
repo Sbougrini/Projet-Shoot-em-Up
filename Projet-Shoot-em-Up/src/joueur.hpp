@@ -18,7 +18,6 @@ public:
     float getDirectionX() const;
 
 private:
-    static constexpr float DISTANCE_BAS_DEPART = 64.0f;
     Vecteur2 position = {AIRE_X + AIRE_LARGEUR / 2,
                          AIRE_Y + AIRE_HAUTEUR - DISTANCE_BAS_DEPART};
     bool focus = false;

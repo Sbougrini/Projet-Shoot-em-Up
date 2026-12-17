@@ -31,6 +31,11 @@ public:
 
 private:
     void changerPhase(PhaseTransition nouvellePhase);
+    void arriveeTrouNoir(float duree);
+    void recentrage();
+    void depart();
+    void allumerProjecteurs();
+    void arriveeMiku();
 
     PhaseTransition phase = PhaseTransition::Finie;
     float minuteur = 0.0f;
