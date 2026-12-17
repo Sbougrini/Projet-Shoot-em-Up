@@ -17,7 +17,8 @@ enum class Son
     MortBoss1,
     MenuDeplacer,
     MenuValider,
-    MenuJouer
+    MenuJouer,
+    Projecteur
 };
 
 class Audio
@@ -38,6 +39,6 @@ private:
     bool chargerEffet(EffetSonore &effet, const std::string &chemin, float volume);
 
     SDL_AudioDeviceID peripherique = 0;
-    std::array<EffetSonore, 13> effets = {};
+    std::array<EffetSonore, 14> effets = {};
     int noteSuivante = 0;
 };

@@ -25,7 +25,7 @@ public:
 private:
     bool chargerNiveau(int numero);
     void mettreAJourJeu(float duree, const Entrees &entrees, Jeu &jeu, Audio &audio);
-    bool mettreAJourTransition(float duree, Jeu &jeu);
+    bool mettreAJourTransition(float duree, Jeu &jeu, Audio &audio);
     void faireApparaitreBoss(Audio &audio);
     void faireDefilerDecor(float duree);
     void verifierFin(Jeu &jeu);

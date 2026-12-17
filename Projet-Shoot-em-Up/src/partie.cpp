@@ -81,7 +81,7 @@ bool Partie::mettreAJour(float duree, const Entrees &entrees, Jeu &jeu, Audio &a
     }
     else if (jeu.getEcran() == Ecran::Transition)
     {
-        return mettreAJourTransition(duree, jeu);
+        return mettreAJourTransition(duree, jeu, audio);
     }
     return true;
 }
@@ -159,9 +159,14 @@ void Partie::verifierFin(Jeu &jeu)
     }
 }
 
-bool Partie::mettreAJourTransition(float duree, Jeu &jeu)
+bool Partie::mettreAJourTransition(float duree, Jeu &jeu, Audio &audio)
 {
+    const int allumesAvant = transition.getProjecteursAllumes();
     transition.mettreAJour(duree);
+    if (transition.getProjecteursAllumes() > allumesAvant)
+    {
+        audio.jouer(Son::Projecteur); // une nouvelle paire de projecteurs s'allume
+    }
     if (transition.decorDefile())
     {
         faireDefilerDecor(duree);

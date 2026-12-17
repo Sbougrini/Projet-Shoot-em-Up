@@ -311,15 +311,15 @@ constexpr double VITESSE_ROTATION_TROU_NOIR = 0.09;         // degrés par ms
 
 // AUDIO
 
-constexpr std::array<const char *, 13> FICHIERS_SONS{
+constexpr std::array<const char *, 14> FICHIERS_SONS{
     "tir.wav",        "impact.wav",        "degat.wav",
     "touche.wav",     "rire.wav",          "entree_boss.wav",
     "mort_boss.wav",  "entree_boss1.wav",  "transition_boss1.wav",
     "mort_boss1.wav", "menu_deplacer.wav", "menu_valider.wav",
-    "menu_jouer.wav"};
+    "menu_jouer.wav", "projecteur.wav"};
 constexpr std::array<float, 5> GAMME_TIRS{1.000f, 1.122f, 1.260f, 1.498f, 1.682f};
-constexpr std::array<float, 13> VOLUMES_SONS{0.15f, 0.8f, 1.0f, 0.03f, 0.8f, 0.8f, 0.8f,
-                                             0.8f,  0.8f, 0.8f, 0.5f,  0.6f, 0.8f};
+constexpr std::array<float, 14> VOLUMES_SONS{0.15f, 0.8f, 1.0f, 0.03f, 0.8f, 0.8f, 0.8f,
+                                             0.8f,  0.8f, 0.8f, 0.5f,  0.6f, 0.8f, 0.8f};
 
 // NIVEAUX
 
