@@ -55,6 +55,10 @@ void Audio::jouer(Son son)
         noteSuivante = (noteSuivante + 1) % static_cast<int>(GAMME_TIRS.size());
         SDL_ClearAudioStream(effet.flux);
     }
+    else if (son == Son::MenuDeplacer)
+    {
+        SDL_ClearAudioStream(effet.flux); // repart à chaque appui, même rapide
+    }
     else if (SDL_GetAudioStreamQueued(effet.flux) > static_cast<int>(effet.taille))
     {
         return;

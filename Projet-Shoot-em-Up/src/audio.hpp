@@ -8,7 +8,16 @@ enum class Son
     Tir,
     Impact,
     Degat,
-    Touche
+    Touche,
+    Rire,
+    EntreeBoss,
+    MortBoss,
+    EntreeBoss1,
+    TransitionBoss1,
+    MortBoss1,
+    MenuDeplacer,
+    MenuValider,
+    MenuJouer
 };
 
 class Audio
@@ -19,7 +28,6 @@ public:
     void liberer();
 
 private:
-
     struct EffetSonore
     {
         Uint8 *donnees = nullptr;
@@ -30,6 +38,6 @@ private:
     bool chargerEffet(EffetSonore &effet, const std::string &chemin, float volume);
 
     SDL_AudioDeviceID peripherique = 0;
-    std::array<EffetSonore, 4> effets = {};
+    std::array<EffetSonore, 13> effets = {};
     int noteSuivante = 0;
 };

@@ -6,25 +6,10 @@ FIN boss
 
 # type      distance   entree
 #  Vague 1
-ENNEMI droit       400      3
-ENNEMI droit       400      4
-ENNEMI droit      1000      2
-ENNEMI droit      1000      5
-ENNEMI oscillant  1600      1
-ENNEMI oscillant  1600      6
-ENNEMI viseur     2200      4
+
 
 # Vague 2
-ENNEMI oscillant  2800      0
-ENNEMI oscillant  2800      7
-ENNEMI droit      3000      2
-ENNEMI droit      3000      5
-ENNEMI viseur     3400      1
-ENNEMI droit      3400      6
-ENNEMI droit      4000      3
-ENNEMI droit      4000      4
-ENNEMI oscillant  4400      0
-ENNEMI oscillant  4400      7
+
 
 # Boss 1
-BOSS 5800
+BOSS 5

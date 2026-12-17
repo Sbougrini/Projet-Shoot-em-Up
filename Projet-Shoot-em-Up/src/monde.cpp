@@ -213,10 +213,26 @@ void Monde::toucherBoss(int indice)
     }
     libererProjectile(indice);
     evenements.ennemiTouche = true;
+    const bool etaitEnPhase1 = boss->getPhase() == PhaseBoss::Phase1;
     if (boss->toucher())
     {
         score += POINTS_BOSS;
         evenements.ennemiDetruit = true;
+        evenements.mortBoss = boss->getType() == TypeBoss::Boss2;
+        evenements.mortBoss1 = boss->getType() == TypeBoss::Boss1;
+    }
+
+    // Passage sous 50 % : rire du boss 2, son de transition du boss 1
+    if (etaitEnPhase1 && boss->getPhase() == PhaseBoss::Transition)
+    {
+        if (boss->getType() == TypeBoss::Boss2)
+        {
+            evenements.rireBoss = true;
+        }
+        else
+        {
+            evenements.transitionBoss1 = true;
+        }
     }
 }
 

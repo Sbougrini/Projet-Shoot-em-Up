@@ -14,6 +14,15 @@ enum class Ecran
     Transition
 };
 
+// Son que le menu demande à l'application de jouer
+enum class SonMenu
+{
+    Aucun,
+    Deplacer,
+    Valider,
+    Jouer
+};
+
 // Machine à états des écrans : ce que fait une touche dépend de l'écran affiché
 class Jeu
 {
@@ -32,12 +41,14 @@ public:
     int getScoreFinal() const;
     bool doitQuitter() const;
     bool nouvellePartieDemandee() const;
+    SonMenu prendreSonDemande();
 
 private:
     void gererMenu(SDL_Scancode touche);
     void gererPause(SDL_Scancode touche);
     void gererFinDePartie(SDL_Scancode touche);
     void lancerPartie();
+    void choisir(int &choix, int nombre, SDL_Scancode touche);
 
     Ecran ecran = Ecran::Menu;
     int choixMenu = 0;
@@ -46,4 +57,5 @@ private:
     int scoreFinal = 0;
     bool quitter = false;
     bool nouvellePartie = false;
+    SonMenu sonDemande = SonMenu::Aucun;
 };

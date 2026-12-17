@@ -54,11 +54,12 @@ void Jeu::gererTouche(SDL_Scancode touche)
 // Jouer, Commandes, Crédits, Quitter
 void Jeu::gererMenu(SDL_Scancode touche)
 {
-    deplacerChoix(choixMenu, NOMBRE_CHOIX_MENU, touche);
+    choisir(choixMenu, NOMBRE_CHOIX_MENU, touche);
     if (touche != SDL_SCANCODE_SPACE)
     {
         return;
     }
+    sonDemande = SonMenu::Valider; // remplacé par Jouer dans lancerPartie
     switch (choixMenu)
     {
     case 0:
@@ -79,8 +80,13 @@ void Jeu::gererMenu(SDL_Scancode touche)
 // Continuer ou retour au menu ; Échap reprend directement
 void Jeu::gererPause(SDL_Scancode touche)
 {
-    deplacerChoix(choixPause, NOMBRE_CHOIX_PAUSE, touche);
-    if (touche == SDL_SCANCODE_ESCAPE || (touche == SDL_SCANCODE_SPACE && choixPause == 0))
+    choisir(choixPause, NOMBRE_CHOIX_PAUSE, touche);
+    if (touche == SDL_SCANCODE_SPACE)
+    {
+        sonDemande = SonMenu::Valider;
+    }
+    if (touche == SDL_SCANCODE_ESCAPE ||
+        (touche == SDL_SCANCODE_SPACE && choixPause == 0))
     {
         ecran = Ecran::Jeu;
     }
@@ -93,13 +99,17 @@ void Jeu::gererPause(SDL_Scancode touche)
 // Rejouer ou retour au menu (CDC) ; Échap revient au menu
 void Jeu::gererFinDePartie(SDL_Scancode touche)
 {
-    deplacerChoix(choixFin, NOMBRE_CHOIX_FIN, touche);
+    choisir(choixFin, NOMBRE_CHOIX_FIN, touche);
     if (touche == SDL_SCANCODE_SPACE && choixFin == 0)
     {
         lancerPartie();
     }
     else if (touche == SDL_SCANCODE_SPACE || touche == SDL_SCANCODE_ESCAPE)
     {
+        if (touche == SDL_SCANCODE_SPACE)
+        {
+            sonDemande = SonMenu::Valider;
+        }
         retourMenu();
     }
 }
@@ -108,6 +118,26 @@ void Jeu::lancerPartie()
 {
     nouvellePartie = true;
     ecran = Ecran::Jeu;
+    sonDemande = SonMenu::Jouer;
+}
+
+// Haut / Bas, avec le son de déplacement si le choix a changé
+void Jeu::choisir(int &choix, int nombre, SDL_Scancode touche)
+{
+    const int avant = choix;
+    deplacerChoix(choix, nombre, touche);
+    if (choix != avant)
+    {
+        sonDemande = SonMenu::Deplacer;
+    }
+}
+
+// Le son demandé, une seule fois : il est effacé après lecture
+SonMenu Jeu::prendreSonDemande()
+{
+    const SonMenu son = sonDemande;
+    sonDemande = SonMenu::Aucun;
+    return son;
 }
 
 void Jeu::partieLancee()

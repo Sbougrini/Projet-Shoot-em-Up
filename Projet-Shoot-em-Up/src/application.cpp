@@ -45,6 +45,7 @@ void Application::boucle()
 {
     while (gererEvenements(jeu, afficherDebug))
     {
+        jouerSonMenu();
         mettreAJour();
         dessiner();
         SDL_Delay(1);
@@ -81,6 +82,25 @@ void Application::mesurerRendu(float dureeMs)
         maxRendu = 0.0f;
         imagesMesurees = 0;
         debutMesure = maintenant;
+    }
+}
+
+// Les sons des menus demandés par Jeu
+void Application::jouerSonMenu()
+{
+    switch (jeu.prendreSonDemande())
+    {
+    case SonMenu::Deplacer:
+        audio.jouer(Son::MenuDeplacer);
+        break;
+    case SonMenu::Valider:
+        audio.jouer(Son::MenuValider);
+        break;
+    case SonMenu::Jouer:
+        audio.jouer(Son::MenuJouer);
+        break;
+    case SonMenu::Aucun:
+        break;
     }
 }
 

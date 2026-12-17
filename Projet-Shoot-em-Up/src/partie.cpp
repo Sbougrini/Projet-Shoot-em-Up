@@ -10,25 +10,26 @@ namespace
 
 constexpr SDL_FRect AIRE_DE_JEU{AIRE_X, AIRE_Y, AIRE_LARGEUR, AIRE_HAUTEUR};
 
+// Joue le son si l'évènement a eu lieu
+void jouerSi(bool evenement, Son son, Audio &audio)
+{
+    if (evenement)
+    {
+        audio.jouer(son);
+    }
+}
+
 // Un son par évènement du monde
 void jouerSons(const EvenementsMonde &evenements, Audio &audio)
 {
-    if (evenements.tirJoueur)
-    {
-        audio.jouer(Son::Tir);
-    }
-    if (evenements.ennemiDetruit)
-    {
-        audio.jouer(Son::Impact);
-    }
-    if (evenements.viePerdue)
-    {
-        audio.jouer(Son::Degat);
-    }
-    if (evenements.ennemiTouche)
-    {
-        audio.jouer(Son::Touche);
-    }
+    jouerSi(evenements.tirJoueur, Son::Tir, audio);
+    jouerSi(evenements.ennemiDetruit, Son::Impact, audio);
+    jouerSi(evenements.viePerdue, Son::Degat, audio);
+    jouerSi(evenements.ennemiTouche, Son::Touche, audio);
+    jouerSi(evenements.rireBoss, Son::Rire, audio);
+    jouerSi(evenements.mortBoss, Son::MortBoss, audio);
+    jouerSi(evenements.transitionBoss1, Son::TransitionBoss1, audio);
+    jouerSi(evenements.mortBoss1, Son::MortBoss1, audio);
 }
 
 } // namespace
@@ -88,7 +89,7 @@ bool Partie::mettreAJour(float duree, const Entrees &entrees, Jeu &jeu, Audio &a
 void Partie::mettreAJourJeu(float duree, const Entrees &entrees, Jeu &jeu, Audio &audio)
 {
     declencheur.mettreAJour(duree, niveau.vitesse, monde);
-    faireApparaitreBoss();
+    faireApparaitreBoss(audio);
 
     // Le décor défile jusqu'à ce que la scène du boss soit en place
     if (sceneBossActive)
@@ -105,7 +106,7 @@ void Partie::mettreAJourJeu(float duree, const Entrees &entrees, Jeu &jeu, Audio
     verifierFin(jeu);
 }
 
-void Partie::faireApparaitreBoss()
+void Partie::faireApparaitreBoss(Audio &audio)
 {
     if (bossApparu || niveau.distanceBoss < 0.0f ||
         declencheur.getDistance() < niveau.distanceBoss)
@@ -114,10 +115,15 @@ void Partie::faireApparaitreBoss()
     }
     monde.faireApparaitreBoss(numeroNiveau == 1 ? TypeBoss::Boss1 : TypeBoss::Boss2);
     bossApparu = true;
-    if (numeroNiveau == 2)
+    if (numeroNiveau == 1)
+    {
+        audio.jouer(Son::EntreeBoss1);
+    }
+    else
     {
         sceneBossActive = true;
         decalageSceneBoss = -AIRE_HAUTEUR;
+        audio.jouer(Son::EntreeBoss);
     }
 }
 
@@ -211,8 +217,8 @@ void Partie::dessinerDecor(SDL_Renderer *rendu, const Ressources &ressources,
         parallaxeEspace.dessiner(rendu);
         champEtoiles.dessiner(rendu);
         const SDL_FRect haut{AIRE_X, AIRE_Y, AIRE_LARGEUR, HAUTEUR_BROUILLARD};
-        const SDL_FRect bas{AIRE_X, AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD, AIRE_LARGEUR,
-                            HAUTEUR_BROUILLARD};
+        const SDL_FRect bas{AIRE_X, AIRE_Y + AIRE_HAUTEUR - HAUTEUR_BROUILLARD,
+                            AIRE_LARGEUR, HAUTEUR_BROUILLARD};
         SDL_RenderTexture(rendu, ressources.brouillardHaut, nullptr, &haut);
         SDL_RenderTexture(rendu, ressources.brouillardBas, nullptr, &bas);
         return;
@@ -222,7 +228,8 @@ void Partie::dessinerDecor(SDL_Renderer *rendu, const Ressources &ressources,
     if (sceneBossActive)
     {
         const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
-                            static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
+                            static_cast<int>(AIRE_LARGEUR),
+                            static_cast<int>(AIRE_HAUTEUR)};
         SDL_SetRenderClipRect(rendu, &zone);
         const SDL_FRect destination{AIRE_X, AIRE_Y + decalageSceneBoss, AIRE_LARGEUR,
                                     AIRE_HAUTEUR};

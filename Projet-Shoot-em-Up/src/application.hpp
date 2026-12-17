@@ -15,6 +15,7 @@ private:
     bool initialiser();
     void boucle();
     void mettreAJour();
+    void jouerSonMenu();
     void signalerErreurNiveau();
     void dessiner();
     void mesurerRendu(float dureeMs);

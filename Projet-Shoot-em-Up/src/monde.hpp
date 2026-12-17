@@ -21,6 +21,10 @@ struct EvenementsMonde
     bool ennemiDetruit = false;
     bool viePerdue = false;
     bool ennemiTouche = false;
+    bool rireBoss = false;
+    bool mortBoss = false;
+    bool transitionBoss1 = false;
+    bool mortBoss1 = false;
 };
 
 // Simulation du jeu (sans SDL). Implémente Tireur : les boss y créent leurs balles.

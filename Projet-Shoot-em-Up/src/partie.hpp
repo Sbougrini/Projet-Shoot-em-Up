@@ -26,7 +26,7 @@ private:
     bool chargerNiveau(int numero);
     void mettreAJourJeu(float duree, const Entrees &entrees, Jeu &jeu, Audio &audio);
     bool mettreAJourTransition(float duree, Jeu &jeu);
-    void faireApparaitreBoss();
+    void faireApparaitreBoss(Audio &audio);
     void faireDefilerDecor(float duree);
     void verifierFin(Jeu &jeu);
     void dessinerDecor(SDL_Renderer *rendu, const Ressources &ressources, Ecran ecran) const;
