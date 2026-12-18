@@ -5,6 +5,8 @@
 1. Compiler le projet (voir `Dependances_Compilation.md`) en **x64**, Debug ou Release.
 2. Lancer `Projet-Shoot-em-Up.exe` depuis le dossier de sortie (`x64/Debug` ou `x64/Release`). Le dossier doit contenir `SDL3.dll`, `SDL3_image.dll`, `assets/` et `niveaux/` (copiés automatiquement après la compilation).
 
+(Version jouable sans compiler : télécharger `MikuShoot.zip` dans les Releases, décompresser, lancer Projet-Shoot-em-Up.exe)
+
 ## Touches
 
 | Touche | En jeu | Dans les menus |
