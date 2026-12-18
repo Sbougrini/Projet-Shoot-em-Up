@@ -1,7 +1,8 @@
 #include "interface.hpp"
 #include <algorithm>
-#include <string>
+#include <cmath>
 #include <cstdio>
+#include <string>
 
 namespace
 {
@@ -39,7 +40,8 @@ void dessinerBarreBoss(SDL_Renderer *rendu, const Boss &boss)
     }
     const float largeurBarre = AIRE_LARGEUR - 32;
     // static_cast<float> AVANT la division, sinon division entière = 0
-    const float ratio = static_cast<float>(boss.getPv()) / static_cast<float>(boss.getPvMax());
+    const float ratio =
+        static_cast<float>(boss.getPv()) / static_cast<float>(boss.getPvMax());
     const SDL_FRect cadre{AIRE_X + 16, AIRE_Y + 8, largeurBarre, 8};
     const SDL_FRect rempli{AIRE_X + 16, AIRE_Y + 8, largeurBarre * ratio, 8};
     utiliserCouleur(rendu, couleurPhase(boss.getPhase()));
@@ -102,8 +104,8 @@ void dessinerMikuFin(SDL_Renderer *rendu, SDL_Texture *miku, bool victoire)
                            LARGEUR_CASE_MIKU, HAUTEUR_CASE_MIKU};
     const float largeur = LARGEUR_CASE_MIKU * ECHELLE_MIKU;
     const float hauteur = HAUTEUR_CASE_MIKU * ECHELLE_MIKU;
-    const SDL_FRect destination{CENTRE_AIRE_X - largeur / 2, CENTRE_AIRE_Y - 150.0f, largeur,
-                                hauteur};
+    const SDL_FRect destination{CENTRE_AIRE_X - largeur / 2, CENTRE_AIRE_Y - 150.0f,
+                                largeur, hauteur};
     SDL_RenderTexture(rendu, miku, &source, &destination);
 }
 
@@ -129,8 +131,9 @@ void dessinerProgression(SDL_Renderer *rendu, const Niveau &niveau,
 // Le trou noir, qui tourne sur lui-même
 void dessinerTrouNoir(SDL_Renderer *rendu, SDL_Texture *trouNoir, float y)
 {
-    const SDL_FRect destination{CENTRE_AIRE_X - TAILLE_TROU_NOIR / 2, y - TAILLE_TROU_NOIR / 2,
-                                TAILLE_TROU_NOIR, TAILLE_TROU_NOIR};
+    const SDL_FRect destination{CENTRE_AIRE_X - TAILLE_TROU_NOIR / 2,
+                                y - TAILLE_TROU_NOIR / 2, TAILLE_TROU_NOIR,
+                                TAILLE_TROU_NOIR};
     const double angle = static_cast<double>(SDL_GetTicks()) * VITESSE_ROTATION_TROU_NOIR;
     SDL_RenderTextureRotated(rendu, trouNoir, nullptr, &destination, angle, nullptr,
                              SDL_FLIP_NONE);
@@ -144,7 +147,8 @@ void dessinerMikuTransition(SDL_Renderer *rendu, SDL_Texture *joueur,
     const float echelle = ECHELLE_SPRITE_JOUEUR * transition.getEchelleMiku();
     const SDL_FRect source{0.0f, 0.0f, LARGEUR_CASE_JOUEUR, HAUTEUR_CASE_JOUEUR};
     const SDL_FRect destination{
-        position.x - LARGEUR_CASE_JOUEUR * echelle / 2 + DECALAGE_X_POSE_DROITE * echelle / 2,
+        position.x - LARGEUR_CASE_JOUEUR * echelle / 2 +
+            DECALAGE_X_POSE_DROITE * echelle / 2,
         position.y - HAUTEUR_CASE_JOUEUR * echelle / 2 + 4.0f * echelle,
         LARGEUR_CASE_JOUEUR * echelle, HAUTEUR_CASE_JOUEUR * echelle};
     SDL_RenderTexture(rendu, joueur, &source, &destination);
@@ -158,14 +162,35 @@ void dessinerProjecteurs(SDL_Renderer *rendu, SDL_Texture *projecteurs, int allu
     const float y = AIRE_Y + AIRE_HAUTEUR - hauteur;
     for (int i = 0; i < allumes; ++i)
     {
-        const SDL_FRect source{static_cast<float>(CASES_PROJECTEURS[i]) * LARGEUR_CASE_PROJECTEUR,
+        const SDL_FRect source{static_cast<float>(CASES_PROJECTEURS[i]) *
+                                   LARGEUR_CASE_PROJECTEUR,
                                0.0f, LARGEUR_CASE_PROJECTEUR, HAUTEUR_CASE_PROJECTEUR};
-        const float decalage = MARGE_PROJECTEURS + static_cast<float>(i) * ECART_PROJECTEURS;
+        const float decalage =
+            MARGE_PROJECTEURS + static_cast<float>(i) * ECART_PROJECTEURS;
         const SDL_FRect gauche{AIRE_X + decalage, y, largeur, hauteur};
-        const SDL_FRect droite{AIRE_X + AIRE_LARGEUR - decalage - largeur, y, largeur, hauteur};
+        const SDL_FRect droite{AIRE_X + AIRE_LARGEUR - decalage - largeur, y, largeur,
+                               hauteur};
         SDL_RenderTexture(rendu, projecteurs, &source, &gauche);
         SDL_RenderTextureRotated(rendu, projecteurs, &source, &droite, 0.0, nullptr,
                                  SDL_FLIP_HORIZONTAL);
+    }
+}
+
+// Les rubriques et leur contenu, à partir de yDepart
+void dessinerListeCredits(SDL_Renderer *rendu, float centreX, float yDepart)
+{
+    for (int i = 0; i < NOMBRE_CREDITS; ++i)
+    {
+        const float y = yDepart + static_cast<float>(i) * ESPACEMENT_CREDITS;
+        if (y < Y_HAUT_CREDITS || y + HAUTEUR_LIGNE_CREDITS > Y_BAS_CREDITS)
+        {
+            continue; // hors de la zone : pas dessinée
+        }
+        utiliserCouleur(rendu, COULEUR_SELECTION_MENU);
+        ecrireCentre(rendu, RUBRIQUES_CREDITS[i], centreX, y, 1.0f);
+        utiliserCouleur(rendu, COULEUR_TEXTE_MENU);
+        ecrireCentre(rendu, CONTENUS_CREDITS[i], centreX, y + DECALAGE_CONTENU_CREDITS,
+                     ECHELLE_TEXTE);
     }
 }
 
@@ -257,32 +282,25 @@ void dessinerCommandes(SDL_Renderer *rendu, SDL_Texture *fond)
     ecrireCentre(rendu, "Echap : retour", centreX, Y_AIDE_MENU, 1.0f);
 }
 
-void dessinerCredits(SDL_Renderer *rendu, SDL_Texture *fond)
+void dessinerCredits(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *fond)
 {
     SDL_RenderTexture(rendu, fond, nullptr, nullptr);
 
     const float centreX = LARGEUR_FENETRE / 2.0f;
 
-    // Titre
+    // Titre et aide, fixes
     utiliserCouleur(rendu, COULEUR_TITRE_MENU);
     ecrireCentre(rendu, "CREDITS", centreX, Y_TITRE_CREDITS, ECHELLE_TITRE);
-
-    for (int i = 0; i < NOMBRE_CREDITS; ++i)
-    {
-        const float y = Y_CREDITS + static_cast<float>(i) * ESPACEMENT_CREDITS;
-
-        // La rubrique, petite et en rose
-        utiliserCouleur(rendu, COULEUR_SELECTION_MENU);
-        ecrireCentre(rendu, RUBRIQUES_CREDITS[i], centreX, y, 1.0f);
-
-        // Le contenu, juste en dessous, plus grand
-        utiliserCouleur(rendu, COULEUR_TEXTE_MENU);
-        ecrireCentre(rendu, CONTENUS_CREDITS[i], centreX, y + DECALAGE_CONTENU_CREDITS,
-                     ECHELLE_TEXTE);
-    }
-
-    // Aide, tout en bas (l'écran est plein)
+    utiliserCouleur(rendu, COULEUR_TEXTE_MENU);
     ecrireCentre(rendu, "Echap : retour", centreX, Y_AIDE_CREDITS, 1.0f);
+
+    // La liste défile de bas en haut, en boucle, dans sa zone
+    const float secondes =
+        static_cast<float>(SDL_GetTicks() - jeu.getDebutCredits()) / 1000.0f;
+    const float hauteurZone = Y_BAS_CREDITS - Y_HAUT_CREDITS;
+    const float parcours = hauteurZone + NOMBRE_CREDITS * ESPACEMENT_CREDITS;
+    const float yDepart = Y_BAS_CREDITS - std::fmod(secondes * VITESSE_CREDITS, parcours);
+    dessinerListeCredits(rendu, centreX, yDepart);
 }
 
 // Fin de partie (Victoire ou Defaite) : voile, titre, Miku animée, score, Rejouer / Menu
@@ -303,14 +321,16 @@ void dessinerFinDePartie(SDL_Renderer *rendu, const Jeu &jeu, SDL_Texture *miku)
                  CENTRE_AIRE_Y + 60.0f, ECHELLE_TEXTE);
     const char *const choix[NOMBRE_CHOIX_FIN] = {"Rejouer", "Menu"};
     dessinerChoix(rendu, choix, NOMBRE_CHOIX_FIN, jeu.getChoixFin(), CENTRE_AIRE_X,
-                  CENTRE_AIRE_Y + 110.0f, ECHELLE_TEXTE, COULEUR_BLANC, COULEUR_TURQUOISE);
+                  CENTRE_AIRE_Y + 110.0f, ECHELLE_TEXTE, COULEUR_BLANC,
+                  COULEUR_TURQUOISE);
     utiliserCouleur(rendu, COULEUR_BLANC);
     ecrireCentre(rendu, "Haut/Bas : choisir   Espace : valider", CENTRE_AIRE_X,
                  CENTRE_AIRE_Y + 190.0f, 1.0f);
 }
 
 void dessinerTransition(SDL_Renderer *rendu, const Transition &transition,
-                        SDL_Texture *joueur, SDL_Texture *trouNoir, SDL_Texture *projecteurs)
+                        SDL_Texture *joueur, SDL_Texture *trouNoir,
+                        SDL_Texture *projecteurs)
 {
     const SDL_Rect zone{static_cast<int>(AIRE_X), static_cast<int>(AIRE_Y),
                         static_cast<int>(AIRE_LARGEUR), static_cast<int>(AIRE_HAUTEUR)};
@@ -334,7 +354,8 @@ void dessinerTransition(SDL_Renderer *rendu, const Transition &transition,
     SDL_SetRenderClipRect(rendu, nullptr);
 }
 
-void dessinerDebug(SDL_Renderer *rendu, const Monde &monde, const Declencheur &declencheur)
+void dessinerDebug(SDL_Renderer *rendu, const Monde &monde,
+                   const Declencheur &declencheur)
 {
     const float distanceProchaine = declencheur.getDistanceProchaine();
     const std::string lignes[] = {
@@ -383,7 +404,7 @@ void dessinerEcran(SDL_Renderer *rendu, const Ressources &ressources, const Jeu 
         dessinerCommandes(rendu, ressources.fondMenu);
         break;
     case Ecran::Credits:
-        dessinerCredits(rendu, ressources.fondMenu);
+        dessinerCredits(rendu, jeu, ressources.fondMenu);
         break;
     case Ecran::Jeu:
     case Ecran::Transition:

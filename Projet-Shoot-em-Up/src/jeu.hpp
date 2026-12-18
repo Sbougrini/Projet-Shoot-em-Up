@@ -39,6 +39,7 @@ public:
     int getChoixPause() const;
     int getChoixFin() const;
     int getScoreFinal() const;
+    Uint64 getDebutCredits() const;
     bool doitQuitter() const;
     bool nouvellePartieDemandee() const;
     SonMenu prendreSonDemande();
@@ -58,4 +59,5 @@ private:
     bool quitter = false;
     bool nouvellePartie = false;
     SonMenu sonDemande = SonMenu::Aucun;
+    Uint64 debutCredits = 0;
 };

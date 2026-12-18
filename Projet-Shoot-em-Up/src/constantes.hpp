@@ -277,23 +277,45 @@ constexpr float ECHELLE_CHOIX_MENU = 3.0f;
 constexpr int NOMBRE_LIGNES_COMMANDES = 4;
 constexpr float Y_LIGNES_COMMANDES = 300.0f;
 constexpr float ESPACEMENT_COMMANDES = 32.0f;
-constexpr int NOMBRE_CREDITS = 8;
+constexpr int NOMBRE_CREDITS = 13;
 constexpr float Y_TITRE_CREDITS = 60.0f;
-constexpr float Y_CREDITS = 140.0f;
-constexpr float ESPACEMENT_CREDITS = 52.0f;
+constexpr float Y_HAUT_CREDITS = 120.0f; // zone de défilement, sous le titre
+constexpr float Y_BAS_CREDITS = 640.0f;  // et au-dessus de l'aide
+constexpr float ESPACEMENT_CREDITS = 56.0f;
+constexpr float VITESSE_CREDITS = 40.0f;          // pixels par seconde
 constexpr float DECALAGE_CONTENU_CREDITS = 14.0f; // le contenu juste sous sa rubrique
 constexpr float Y_AIDE_CREDITS = 660.0f;
+constexpr float HAUTEUR_LIGNE_CREDITS = 30.0f; // rubrique + contenu
 
 // Crédits : rubrique et contenu, même indice (SANS accents : texte de debug ASCII)
 constexpr std::array<const char *, NOMBRE_CREDITS> RUBRIQUES_CREDITS = {
-    "DEVELOPPEMENT", "PHOTOS DES VISAGES", "DECOUPAGE DES SPRITES",
-    "HATSUNE MIKU",  "PLANETES",           "FONDS",
-    "LASER",         "SONS ET VOIX"};
+    "DEVELOPPEMENT",
+    "PHOTOS DES VISAGES",
+    "VOIX DES BOSS",
+    "SPRITES DE MIKU",
+    "DECOUPAGE DES SPRITES",
+    "RETOUCHES DES SPRITES",
+    "HATSUNE MIKU",
+    "PLANETES ET TROU NOIR",
+    "SCENE DU CONCERT",
+    "FONDS",
+    "LASER",
+    "SONS ET VOIX",
+    "BRUITAGES"};
 constexpr std::array<const char *, NOMBRE_CREDITS> CONTENUS_CREDITS = {
-    "Sami Bougrini et Astor",    "Rayan, Nathan, Andy, Gilio, Benjamin",
-    "Maxime (Miku et notes)",    "(c) Crypton Future Media, INC. - piapro.net",
-    "Helianthus Games",          "(c) SEGA / (c) Colorful Palette / (c) Crypton",
-    "arctusdracon (DeviantArt)", "crees avec Hatsune Miku V6 (VOCALOID)"};
+    "Sami Bougrini et Astor",
+    "Rayan, Nathan, Andy, Gilio, Benjamin",
+    "Nathan et Rayan",
+    "Kaede Higuchi, XmayGrrr, TooneGeminiElf",
+    "Maxime (Miku et notes)",
+    "Sami Bougrini (Miku joie / tristesse)",
+    "(c) Crypton Future Media, INC. - piapro.net",
+    "Helianthus Games",
+    "Futuristic Concert Arena - Cute SCKR",
+    "(c) SEGA / (c) Colorful Palette / (c) Crypton",
+    "Marvel vs Capcom 2 (Capcom), via ArctusDracon",
+    "crees avec Hatsune Miku V6 (VOCALOID)",
+    "Nathan (menu), Pixabay (interrupteur)"};
 
 // INTERFACE : fin de partie (Miku) et cinématique (projecteurs, trou noir)
 

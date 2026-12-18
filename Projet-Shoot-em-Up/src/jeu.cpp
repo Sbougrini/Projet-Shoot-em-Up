@@ -70,6 +70,7 @@ void Jeu::gererMenu(SDL_Scancode touche)
         break;
     case 2:
         ecran = Ecran::Credits;
+        debutCredits = SDL_GetTicks(); // le défilement repart du début
         break;
     default:
         quitter = true;
@@ -201,4 +202,9 @@ bool Jeu::doitQuitter() const
 bool Jeu::nouvellePartieDemandee() const
 {
     return nouvellePartie;
+}
+
+Uint64 Jeu::getDebutCredits() const
+{
+    return debutCredits;
 }
