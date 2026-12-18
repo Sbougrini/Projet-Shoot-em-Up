@@ -399,3 +399,6 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Bibliothèques SDL fournies avec le projet
+!libs/**/x64/

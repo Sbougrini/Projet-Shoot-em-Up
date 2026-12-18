@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Projet-Shoot-em-Up/Projet-Shoot-em-Up.vcxproj" />
+  <Project Path="Projet-Shoot-em-Up/Projet-Shoot-em-Up.vcxproj" Id="1ec29f33-93f8-4125-97c8-e851f90e218e" />
 </Solution>

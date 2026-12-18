@@ -111,14 +111,23 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)libs\SDL3\include;$(SolutionDir)libs\SDL3_image\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)libs\SDL3\lib\x64;$(SolutionDir)libs\SDL3_image\lib\x64</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL3.lib;SDL3_image.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(SolutionDir)libs\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"
+copy /Y "$(SolutionDir)libs\SDL3_image\lib\x64\SDL3_image.dll" "$(TargetDir)SDL3_image.dll"
+xcopy /E /I /Y "$(ProjectDir)assets" "$(TargetDir)assets\"
+xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -129,17 +138,74 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)libs\SDL3\include;$(SolutionDir)libs\SDL3_image\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)libs\SDL3\lib\x64;$(SolutionDir)libs\SDL3_image\lib\x64</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL3.lib;SDL3_image.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>copy /Y "$(SolutionDir)libs\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"
+copy /Y "$(SolutionDir)libs\SDL3_image\lib\x64\SDL3_image.dll" "$(TargetDir)SDL3_image.dll"
+xcopy /E /I /Y "$(ProjectDir)assets" "$(TargetDir)assets\"
+xcopy /E /I /Y "$(ProjectDir)niveaux" "$(TargetDir)niveaux\"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Projet-Shoot-em-Up.cpp" />
+    <ClCompile Include="src\affichage.cpp" />
+    <ClCompile Include="src\affichageBoss.cpp" />
+    <ClCompile Include="src\apparition.cpp" />
+    <ClCompile Include="src\application.cpp" />
+    <ClCompile Include="src\audio.cpp" />
+    <ClCompile Include="src\boss.cpp" />
+    <ClCompile Include="src\boss1.cpp" />
+    <ClCompile Include="src\boss2.cpp" />
+    <ClCompile Include="src\champEtoiles.cpp" />
+    <ClCompile Include="src\ennemi.cpp" />
+    <ClCompile Include="src\evenements.cpp" />
+    <ClCompile Include="src\interface.cpp" />
+    <ClCompile Include="src\jeu.cpp" />
+    <ClCompile Include="src\joueur.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\monde.cpp" />
+    <ClCompile Include="src\niveau.cpp" />
+    <ClCompile Include="src\parallaxe.cpp" />
+    <ClCompile Include="src\partie.cpp" />
+    <ClCompile Include="src\projectile.cpp" />
+    <ClCompile Include="src\ressources.cpp" />
+    <ClCompile Include="src\transition.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\affichage.hpp" />
+    <ClInclude Include="src\affichageBoss.hpp" />
+    <ClInclude Include="src\apparition.hpp" />
+    <ClInclude Include="src\application.hpp" />
+    <ClInclude Include="src\audio.hpp" />
+    <ClInclude Include="src\boss.hpp" />
+    <ClInclude Include="src\boss1.hpp" />
+    <ClInclude Include="src\boss2.hpp" />
+    <ClInclude Include="src\champEtoiles.hpp" />
+    <ClInclude Include="src\constantes.hpp" />
+    <ClInclude Include="src\ennemi.hpp" />
+    <ClInclude Include="src\evenements.hpp" />
+    <ClInclude Include="src\interface.hpp" />
+    <ClInclude Include="src\jeu.hpp" />
+    <ClInclude Include="src\joueur.hpp" />
+    <ClInclude Include="src\monde.hpp" />
+    <ClInclude Include="src\niveau.hpp" />
+    <ClInclude Include="src\outils.hpp" />
+    <ClInclude Include="src\parallaxe.hpp" />
+    <ClInclude Include="src\partie.hpp" />
+    <ClInclude Include="src\projectile.hpp" />
+    <ClInclude Include="src\ressources.hpp" />
+    <ClInclude Include="src\tireur.hpp" />
+    <ClInclude Include="src\transition.hpp" />
+    <ClInclude Include="src\vecteur.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
