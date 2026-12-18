@@ -1,1 +1,0 @@
-Tableau des tests : résultat attendu, résultat obtenu, correction.

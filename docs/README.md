@@ -1,1 +1,0 @@
-Notice, note technique et provenance des ressources.
